@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UrbanBuild: ejemplo de estadísticas de aforo vehicular y peatonal por visión computacional en la Zona Metropolitana de Guadalajara (datos de muestra).">
+  <title>Estadísticas y Análisis de Movilidad | UrbanBuild</title>
+  <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Arial"', 'Comic sans'], mono: ['"JetBrains Mono"', 'monospace'] },
+          colors: {
+            hikred: { DEFAULT: '#D7150E', hover: '#B01009', light: '#FDECEA' },
+            hikgray: { 800: '#2d2d2d', 900: '#1a1a1a' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Open Sans', sans-serif; }
+    .vms-panel {
+      background: linear-gradient(180deg, #1e2430 0%, #0d131f 100%);
+      border: 1px solid #2d3748;
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+  <link rel="stylesheet" href="css/dark.css">
+  <script src="js/dark.js"></script>
+  <script src="js/devtools-protect.js"></script>
+  <link rel="stylesheet" href="css/hikvision.css">
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased min-h-screen flex flex-col">
+  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" aria-label="Principal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="text-3xl font-bold tracking-tighter">
+          <a href="index.html" class="hover:opacity-90" aria-label="UrbanBuild, ir al inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a>
+        </div>
+
+        <div class="hidden md:flex space-x-6 lg:space-x-8 items-center text-sm font-semibold">
+          <a href="index.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Inicio</a>
+          <a href="estadisticas.html" aria-current="page" class="text-hikred py-2 border-b-2 border-hikred">Estadísticas</a>
+          <a href="normatividad.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Normativa</a>
+          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Recomendaciones</a>
+          <a href="toma-de-decisiones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Toma de Decisiones</a>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <a href="panel-admin.html" class="text-gray-600 hover:text-hikred transition" title="Portal de Administración" aria-label="Portal de Administración">
+            <i class="fas fa-user-shield text-lg" aria-hidden="true"></i>
+          </a>
+          <button type="button" id="mobile-nav-btn" onclick="toggleMobileMenu()" class="md:hidden text-gray-700 hover:text-hikred transition" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
+            <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
+      <div class="px-4 py-3 flex flex-col space-y-1">
+        <a href="index.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Inicio</a>
+        <a href="estadisticas.html" aria-current="page" class="py-2 text-sm font-bold text-hikred">Estadísticas</a>
+        <a href="normatividad.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Normativa</a>
+        <a href="recomendaciones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Recomendaciones</a>
+        <a href="toma-de-decisiones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Toma de Decisiones</a>
+      </div>
+    </div>
+  </nav>
+
+
+  <main id="main-content" class="grow py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+
+      <div class="bg-hikgray-900 text-white p-8 rounded-lg shadow-xl border-t-4 border-hikred flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+          <div class="flex items-center space-x-3 mb-2">
+            <span class="w-10 h-10 rounded-full bg-hikred text-white flex items-center justify-center font-bold text-lg shadow" aria-hidden="true">1</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-wider">Estadísticas y Análisis de Movilidad</h1>
+          </div>
+          <p class="text-gray-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
+            Ejemplo de conteo por visión computacional sobre cámaras de tránsito en la Zona Metropolitana de Guadalajara. Los datos mostrados son de muestra.
+          </p>
+        </div>
+        <div class="bg-black/40 border border-amber-500/40 rounded-lg px-4 py-3 max-w-xs">
+          <span class="text-[10px] font-bold text-amber-300 uppercase tracking-widest block"><i class="fas fa-flask mr-1" aria-hidden="true"></i> Datos de demostración</span>
+          <span class="text-[11px] text-gray-300 leading-snug block mt-1">Las cifras y gráficas de esta página son una muestra fija de ejemplo, no una lectura en vivo.</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-center">
+          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Aforo Vehicular</span>
+            <span class="text-2xl font-bold text-hikred mt-1 block" id="stat-aforo">1,848 v/h</span>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Flujo Peatonal</span>
+            <span class="text-2xl font-bold text-gray-900 mt-1 block" id="stat-peatones">1,256 pt/h</span>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Ciclistas / Micromov</span>
+            <span class="text-2xl font-bold text-emerald-700 mt-1 block" id="stat-ciclistas">317 c/h</span>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Transporte Público</span>
+            <span class="text-2xl font-bold text-purple-700 mt-1 block" id="stat-buses">94 bus/h</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-600 mt-2 text-center">Cifras de ejemplo; no provienen de una medición real.</p>
+      </div>
+
+      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
+          <div>
+            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+              <i class="fas fa-chart-line text-hikred" aria-hidden="true"></i> Cruces Acumulados — AUTOS y PERSONAS
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Ventana de muestra de 60 segundos con detección de dirección</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleCrucesAnim()" id="btn-anim-cruces" aria-label="Reproducir animación" class="px-3 py-1.5 rounded bg-hikred hover:bg-hikred-hover text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fas fa-play" id="icon-anim-cruces" aria-hidden="true"></i> <span id="txt-anim-cruces">Reproducir</span>
+            </button>
+            <span class="text-xs font-mono bg-black/60 px-2.5 py-1.5 rounded border border-gray-700 text-rose-400">
+              t: <strong id="lbl-segundo-cruces">60s</strong> / 60s
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center gap-3">
+          <span class="text-xs font-mono text-gray-400">0s</span>
+          <input type="range" id="slider-cruces" min="0" max="60" value="60" aria-label="Segundo de la muestra" oninput="actualizarCrucesPorSegundo(Number(this.value))" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-hikred" autocomplete="off">
+          <span class="text-xs font-mono text-gray-400">60s</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
+            <div class="flex justify-between items-center mb-2 text-xs">
+              <strong class="text-gray-200 uppercase"><i class="fas fa-car text-sky-400 mr-1.5" aria-hidden="true"></i> Cruces acumulados — AUTOS</strong>
+              <div class="font-mono text-[11px] space-x-2">
+                <span class="text-sky-400">autos_in: <strong id="val-autos-in">2</strong></span>
+                <span class="text-amber-400">autos_out: <strong id="val-autos-out">8</strong></span>
+                <span class="text-emerald-400">autos_mid: <strong id="val-autos-mid">1</strong></span>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 540 220" class="w-full h-auto max-h-56" id="svg-autos" role="img" aria-label="Gráfica de cruces acumulados de autos por segundo: entrada, salida y centro (datos de muestra)"></svg>
+            </div>
+          </div>
+
+          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
+            <div class="flex justify-between items-center mb-2 text-xs">
+              <strong class="text-gray-200 uppercase"><i class="fas fa-walking text-hikred mr-1.5" aria-hidden="true"></i> Cruces acumulados — PERSONAS</strong>
+              <div class="font-mono text-[11px] space-x-2">
+                <span class="text-sky-400">personas_in: <strong id="val-personas-in">9</strong></span>
+                <span class="text-amber-400">personas_out: <strong id="val-personas-out">2</strong></span>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 540 220" class="w-full h-auto max-h-56" id="svg-personas" role="img" aria-label="Gráfica de cruces acumulados de personas por segundo: entrada y salida (datos de muestra)"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
+          <div>
+            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+              <i class="fas fa-cubes text-teal-400" aria-hidden="true"></i> Conteo de Objetos por Segundo
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Clasificación multiclase de autos, bicicletas, buses, camiones, motos y personas</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono" id="legend-objects"></div>
+        </div>
+
+        <div class="mt-4 bg-black/60 p-4 rounded-lg border border-gray-800 overflow-x-auto">
+          <svg viewBox="0 0 800 280" class="w-full h-auto min-w-[580px] max-h-72" id="svg-objects" role="img" aria-label="Gráfica de conteo de objetos por segundo, de 0 a 7 segundos, por clase (datos de muestra)"></svg>
+        </div>
+      </div>
+
+      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
+          <div>
+            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+              <i class="fas fa-project-diagram text-amber-400" aria-hidden="true"></i> Análisis por Carril
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">Vehículos acumulados entre carriles de salida (OUT) e ingreso (IN). Muestra independiente de la gráfica de arriba (ventana de 30 s): las cifras no son comparables entre sí.</p>
+          </div>
+          <span class="text-xs font-mono bg-black/60 px-3 py-1.5 rounded border border-gray-700 text-amber-400">
+            Total (muestra): 24 Vehículos
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
+          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
+            <h3 class="text-xs font-bold uppercase mb-2">Total por carril</h3>
+            <svg viewBox="0 0 320 200" class="w-full h-auto max-h-48" id="svg-lanes-bar" role="img" aria-label="Barras con el total de vehículos por carril: Izquierdo 1 salida 2, Izquierdo 2 salida 3, Derecho 1 entrada 9, Derecho 2 entrada 10"></svg>
+          </div>
+          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
+            <h3 class="text-xs font-bold uppercase mb-2">Entrada (IN) vs. salida (OUT)</h3>
+            <svg viewBox="0 0 320 200" class="w-full h-auto max-h-48" id="svg-lanes-comp" role="img" aria-label="Barras con el total de entrada, 19 vehículos, y salida, 5 vehículos"></svg>
+          </div>
+          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
+            <h3 class="text-xs font-bold uppercase mb-2">Acumulado por segundo (0 a 30s)</h3>
+            <svg viewBox="0 0 360 200" class="w-full h-auto max-h-48" id="svg-lanes-step" role="img" aria-label="Líneas del acumulado de vehículos por carril de 0 a 30 segundos (datos de muestra)"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-4">
+        <a href="index.html" class="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-xs uppercase px-6 py-3.5 rounded shadow-lg transition">
+          <i class="fas fa-arrow-left text-hikred" aria-hidden="true"></i> Regresar a la Página Principal
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+      <p>&copy; 2026 UrbanBuild · Escuela Politécnica de Guadalajara. Todos los derechos reservados.</p>
+      <p class="text-gray-400 font-mono text-[11px]">Plataforma de Inteligencia Urbana y Movilidad</p>
+    </div>
+  </footer>
+
+  <script>
+    const crucesData = [
+      { s: 0, a_in: 0, a_out: 1, a_mid: 0, p_in: 0, p_out: 0 },
+      { s: 2, a_in: 2, a_out: 1, a_mid: 0, p_in: 0, p_out: 0 },
+      { s: 5, a_in: 2, a_out: 3, a_mid: 0, p_in: 0, p_out: 0 },
+      { s: 8, a_in: 2, a_out: 3, a_mid: 0, p_in: 1, p_out: 0 },
+      { s: 9, a_in: 2, a_out: 4, a_mid: 0, p_in: 1, p_out: 0 },
+      { s: 19, a_in: 2, a_out: 4, a_mid: 0, p_in: 3, p_out: 0 },
+      { s: 20, a_in: 2, a_out: 4, a_mid: 0, p_in: 4, p_out: 0 },
+      { s: 25, a_in: 2, a_out: 4, a_mid: 0, p_in: 5, p_out: 0 },
+      { s: 29, a_in: 2, a_out: 4, a_mid: 0, p_in: 6, p_out: 0 },
+      { s: 30, a_in: 2, a_out: 4, a_mid: 0, p_in: 7, p_out: 1 },
+      { s: 31, a_in: 2, a_out: 5, a_mid: 0, p_in: 7, p_out: 1 },
+      { s: 35, a_in: 2, a_out: 5, a_mid: 0, p_in: 7, p_out: 2 },
+      { s: 36, a_in: 2, a_out: 5, a_mid: 0, p_in: 8, p_out: 2 },
+      { s: 40, a_in: 2, a_out: 6, a_mid: 0, p_in: 8, p_out: 2 },
+      { s: 43, a_in: 2, a_out: 6, a_mid: 1, p_in: 8, p_out: 2 },
+      { s: 49, a_in: 2, a_out: 6, a_mid: 1, p_in: 9, p_out: 2 },
+      { s: 56, a_in: 2, a_out: 7, a_mid: 1, p_in: 9, p_out: 2 },
+      { s: 58, a_in: 2, a_out: 8, a_mid: 1, p_in: 9, p_out: 2 },
+      { s: 60, a_in: 2, a_out: 8, a_mid: 1, p_in: 9, p_out: 2 }
+    ];
+
+    const objectsData = [
+      { s: 0, auto: 1.2, bici: 0.0, bus: 1.0, cam: 5.2, moto: 0.0, per: 0.0 },
+      { s: 1, auto: 1.9, bici: 1.0, bus: 1.0, cam: 3.8, moto: 1.0, per: 0.0 },
+      { s: 2, auto: 2.0, bici: 0.0, bus: 1.0, cam: 3.5, moto: 1.0, per: 1.0 },
+      { s: 3, auto: 1.0, bici: 0.0, bus: 0.0, cam: 4.1, moto: 1.0, per: 1.0 },
+      { s: 4, auto: 1.7, bici: 0.0, bus: 1.0, cam: 3.1, moto: 0.0, per: 0.0 },
+      { s: 5, auto: 1.4, bici: 0.0, bus: 1.0, cam: 1.9, moto: 0.0, per: 0.0 },
+      { s: 6, auto: 2.3, bici: 0.0, bus: 1.0, cam: 1.2, moto: 0.0, per: 0.0 },
+      { s: 7, auto: 4.4, bici: 0.0, bus: 1.0, cam: 2.4, moto: 0.0, per: 0.0 }
+    ];
+
+    const lanes = [
+      { l: 'Izq 1 (OUT)', v: 2, c: '#10b981' },
+      { l: 'Izq 2 (OUT)', v: 3, c: '#059669' },
+      { l: 'Der 1 (IN)', v: 9, c: '#facc15' },
+      { l: 'Der 2 (IN)', v: 10, c: '#f59e0b' }
+    ];
+
+    let animInterval = null;
+    let isPlayingCruces = false;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCrucesAutos(60);
+      renderCrucesPersonas(60);
+      renderObjectsChart();
+      renderLanesCharts();
+    });
+    window.addEventListener('pagehide', () => { if (animInterval) clearInterval(animInterval); });
+
+    function toggleCrucesAnim() {
+      isPlayingCruces = !isPlayingCruces;
+      const btn = document.getElementById('btn-anim-cruces');
+      const icon = document.getElementById('icon-anim-cruces');
+      const txt = document.getElementById('txt-anim-cruces');
+      const slider = document.getElementById('slider-cruces');
+
+      if (isPlayingCruces) {
+        icon.className = 'fas fa-pause';
+        txt.innerText = 'Pausar';
+        btn.setAttribute('aria-label', 'Pausar animación');
+        animInterval = setInterval(() => {
+          let val = Number(slider.value);
+          if (val >= 60) val = 0;
+          else val += 1;
+          slider.value = val;
+          actualizarCrucesPorSegundo(val);
+        }, 200);
+      } else {
+        icon.className = 'fas fa-play';
+        txt.innerText = 'Reproducir';
+        btn.setAttribute('aria-label', 'Reproducir animación');
+        clearInterval(animInterval);
+      }
+    }
+
+    function actualizarCrucesPorSegundo(seg) {
+      document.getElementById('lbl-segundo-cruces').innerText = seg + 's';
+      renderCrucesAutos(seg);
+      renderCrucesPersonas(seg);
+    }
+
+    function renderCrucesAutos(maxSec) {
+      const svg = document.getElementById('svg-autos');
+      const pts = crucesData.filter(d => d.s <= maxSec);
+      const last = pts[pts.length - 1] || crucesData[0];
+      document.getElementById('val-autos-in').innerText = last.a_in;
+      document.getElementById('val-autos-out').innerText = last.a_out;
+      document.getElementById('val-autos-mid').innerText = last.a_mid;
+
+      const w = 540, h = 220, padL = 35, padB = 30, padT = 20, padR = 20;
+      const gw = w - padL - padR, gh = h - padT - padB;
+      const getX = s => padL + (s / 60) * gw;
+      const getY = v => padT + gh - (v / 8) * gh;
+
+      let grid = '';
+      [0, 2, 4, 6, 8].forEach(v => {
+        const y = getY(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#2d3748" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${y + 3}" fill="#a0aec0" font-size="9" text-anchor="end" font-family="monospace">${v}</text>`;
+      });
+      [0, 10, 20, 30, 40, 50, 60].forEach(s => {
+        const x = getX(s);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${h - padB}" stroke="#1a202c"/><text x="${x}" y="${h - padB + 14}" fill="#a0aec0" font-size="9" text-anchor="middle" font-family="monospace">${s}</text>`;
+      });
+
+      const makeStep = key => {
+        if (pts.length === 0) return '';
+        let d = `M ${getX(pts[0].s)} ${getY(pts[0][key])}`;
+        for (let i = 1; i < pts.length; i++) {
+          d += ` L ${getX(pts[i].s)} ${getY(pts[i - 1][key])} L ${getX(pts[i].s)} ${getY(pts[i][key])}`;
+        }
+        return d;
+      };
+
+      let dots = pts.map(p => `
+        <circle cx="${getX(p.s)}" cy="${getY(p.a_in)}" r="2.5" fill="#38bdf8"/>
+        <circle cx="${getX(p.s)}" cy="${getY(p.a_out)}" r="2.5" fill="#f59e0b"/>
+        <circle cx="${getX(p.s)}" cy="${getY(p.a_mid)}" r="2.5" fill="#10b981"/>
+      `).join('');
+
+      svg.innerHTML = `
+        ${grid}
+        <path d="${makeStep('a_in')}" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path d="${makeStep('a_out')}" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        <path d="${makeStep('a_mid')}" fill="none" stroke="#10b981" stroke-width="2"/>
+        ${dots}
+      `;
+    }
+
+    function renderCrucesPersonas(maxSec) {
+      const svg = document.getElementById('svg-personas');
+      const pts = crucesData.filter(d => d.s <= maxSec);
+      const last = pts[pts.length - 1] || crucesData[0];
+      document.getElementById('val-personas-in').innerText = last.p_in;
+      document.getElementById('val-personas-out').innerText = last.p_out;
+
+      const w = 540, h = 220, padL = 35, padB = 30, padT = 20, padR = 20;
+      const gw = w - padL - padR, gh = h - padT - padB;
+      const getX = s => padL + (s / 60) * gw;
+      const getY = v => padT + gh - (v / 10) * gh;
+
+      let grid = '';
+      [0, 2, 4, 6, 8, 10].forEach(v => {
+        const y = getY(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#2d3748" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${y + 3}" fill="#a0aec0" font-size="9" text-anchor="end" font-family="monospace">${v}</text>`;
+      });
+      [0, 10, 20, 30, 40, 50, 60].forEach(s => {
+        const x = getX(s);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${h - padB}" stroke="#1a202c"/><text x="${x}" y="${h - padB + 14}" fill="#a0aec0" font-size="9" text-anchor="middle" font-family="monospace">${s}</text>`;
+      });
+
+      const makeStep = key => {
+        if (pts.length === 0) return '';
+        let d = `M ${getX(pts[0].s)} ${getY(pts[0][key])}`;
+        for (let i = 1; i < pts.length; i++) {
+          d += ` L ${getX(pts[i].s)} ${getY(pts[i - 1][key])} L ${getX(pts[i].s)} ${getY(pts[i][key])}`;
+        }
+        return d;
+      };
+
+      let dots = pts.map(p => `
+        <circle cx="${getX(p.s)}" cy="${getY(p.p_in)}" r="2.5" fill="#38bdf8"/>
+        <circle cx="${getX(p.s)}" cy="${getY(p.p_out)}" r="2.5" fill="#f59e0b"/>
+      `).join('');
+
+      svg.innerHTML = `
+        ${grid}
+        <path d="${makeStep('p_in')}" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path d="${makeStep('p_out')}" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        ${dots}
+      `;
+    }
+
+    function renderObjectsChart() {
+      const svg = document.getElementById('svg-objects');
+      const legend = document.getElementById('legend-objects');
+      const classes = [
+        { k: 'auto', lbl: 'Auto', c: '#f87171', fill: 'rgba(248,113,113,0.2)' },
+        { k: 'bici', lbl: 'Bicicleta', c: '#4ade80', fill: 'rgba(74,222,128,0.2)' },
+        { k: 'bus', lbl: 'Bus', c: '#c084fc', fill: 'rgba(192,132,252,0.2)' },
+        { k: 'cam', lbl: 'Camión', c: '#2dd4bf', fill: 'rgba(45,212,191,0.2)' },
+        { k: 'moto', lbl: 'Motocicleta', c: '#fbbf24', fill: 'rgba(251,191,36,0.2)' },
+        { k: 'per', lbl: 'Persona', c: '#60a5fa', fill: 'rgba(96,165,250,0.2)' }
+      ];
+
+      legend.innerHTML = classes.map(c => `
+        <span class="flex items-center gap-1.5 px-2 py-1 rounded bg-black/40 border border-gray-800">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${c.c}"></span> ${c.lbl}
+        </span>
+      `).join('');
+
+      const w = 800, h = 280, padL = 40, padB = 35, padT = 20, padR = 25;
+      const gw = w - padL - padR, gh = h - padT - padB;
+      const getX = s => padL + (s / 7) * gw;
+      const getY = v => padT + gh - (v / 5.5) * gh;
+
+      let grid = '';
+      [0, 1, 2, 3, 4, 5].forEach(v => {
+        const y = getY(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#2d3748" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${y + 3}" fill="#a0aec0" font-size="10" text-anchor="end" font-family="monospace">${v}</text>`;
+      });
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach(s => {
+        const x = getX(s);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${h - padB}" stroke="#1a202c"/><text x="${x}" y="${h - padB + 16}" fill="#a0aec0" font-size="10" text-anchor="middle" font-family="monospace">${s}s</text>`;
+      });
+
+      let paths = classes.map(c => {
+        const line = objectsData.map((d, i) => `${i === 0 ? 'M' : 'L'} ${getX(d.s)} ${getY(d[c.k])}`).join(' ');
+        const area = `${line} L ${getX(7)} ${getY(0)} L ${getX(0)} ${getY(0)} Z`;
+        const dots = objectsData.map(d => `<circle cx="${getX(d.s)}" cy="${getY(d[c.k])}" r="3" fill="${c.c}"/>`).join('');
+        return `<path d="${area}" fill="${c.fill}"/><path d="${line}" fill="none" stroke="${c.c}" stroke-width="2.2"/>${dots}`;
+      }).join('');
+
+      svg.innerHTML = grid + paths;
+    }
+
+    function laneLabel(x, l) {
+      return `<text x="${x + 21}" y="180" fill="#a0aec0" font-size="9" text-anchor="end" transform="rotate(-15, ${x + 21}, 180)">${l}</text>`;
+    }
+
+    function renderLanesCharts() {
+      const svgBar = document.getElementById('svg-lanes-bar');
+      let bars = lanes.map((d, i) => {
+        const x = 35 + i * 68 + 10;
+        const h = (d.v / 10) * 130;
+        const y = 160 - h;
+        return `
+          <rect x="${x}" y="${y}" width="42" height="${h}" fill="${d.c}" rx="2"/>
+          <text x="${x + 21}" y="${y - 4}" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">${d.v}</text>
+          ${laneLabel(x, d.l)}
+        `;
+      }).join('');
+      svgBar.innerHTML = `<line x1="30" y1="160" x2="310" y2="160" stroke="#4a5568"/>` + bars;
+
+      const svgComp = document.getElementById('svg-lanes-comp');
+      const totIn = lanes.filter(d => /IN\)/.test(d.l)).reduce((a, d) => a + d.v, 0);
+      const totOut = lanes.filter(d => /OUT\)/.test(d.l)).reduce((a, d) => a + d.v, 0);
+      const groups = [{ l: 'Salida (OUT)', v: totOut, c: '#10b981' }, { l: 'Entrada (IN)', v: totIn, c: '#f59e0b' }];
+      const max = Math.max(totIn, totOut, 1);
+      let compBars = groups.map((d, i) => {
+        const x = 70 + i * 110;
+        const h = (d.v / max) * 130;
+        const y = 160 - h;
+        return `
+          <rect x="${x}" y="${y}" width="60" height="${h}" fill="${d.c}" rx="2"/>
+          <text x="${x + 30}" y="${y - 4}" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">${d.v}</text>
+          <text x="${x + 30}" y="178" fill="#a0aec0" font-size="9" text-anchor="middle">${d.l}</text>
+        `;
+      }).join('');
+      svgComp.innerHTML = `<line x1="30" y1="160" x2="310" y2="160" stroke="#4a5568"/>` + compBars;
+
+      const svgStep = document.getElementById('svg-lanes-step');
+      const laneSteps = [
+        { s: 0, o1: 0, o2: 0, i1: 0, i2: 0 },
+        { s: 5, o1: 0, o2: 0, i1: 3, i2: 2 },
+        { s: 12, o1: 0, o2: 0, i1: 4, i2: 2 },
+        { s: 15, o1: 1, o2: 0, i1: 5, i2: 3 },
+        { s: 20, o1: 1, o2: 2, i1: 8, i2: 5 },
+        { s: 25, o1: 2, o2: 3, i1: 9, i2: 8 },
+        { s: 30, o1: 2, o2: 3, i1: 9, i2: 10 }
+      ];
+      const getSX = s => 35 + (s / 30) * 290;
+      const getSY = v => 160 - (v / 10) * 130;
+
+      const mkStep = k => laneSteps.map((d, i) => {
+        if (i === 0) return `M ${getSX(d.s)} ${getSY(d[k])}`;
+        return `L ${getSX(d.s)} ${getSY(laneSteps[i - 1][k])} L ${getSX(d.s)} ${getSY(d[k])}`;
+      }).join(' ');
+
+      svgStep.innerHTML = `
+        <line x1="35" y1="160" x2="330" y2="160" stroke="#4a5568"/>
+        <path d="${mkStep('o1')}" fill="none" stroke="#10b981" stroke-width="2"/>
+        <path d="${mkStep('o2')}" fill="none" stroke="#059669" stroke-width="2"/>
+        <path d="${mkStep('i1')}" fill="none" stroke="#facc15" stroke-width="2"/>
+        <path d="${mkStep('i2')}" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        <text x="35" y="176" fill="#a0aec0" font-size="9">0s</text>
+        <text x="180" y="176" fill="#a0aec0" font-size="9">15s</text>
+        <text x="325" y="176" fill="#a0aec0" font-size="9">30s</text>
+      `;
+    }
+
+    function toggleMobileMenu() {
+      const m = document.getElementById('mobile-nav-menu');
+      const b = document.getElementById('mobile-nav-btn');
+      if (!m) return;
+      const oculto = m.classList.toggle('hidden');
+      if (b) b.setAttribute('aria-expanded', oculto ? 'false' : 'true');
+    }
+  </script>
+  <script src="js/a11y-fixes.js" defer></script>
+  <script src="js/hik-extras.js" defer></script>
+</body>
+</html>

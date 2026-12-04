@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>UrbanBuild | Video institucional</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="js/devtools-protect.js"></script>
+  <style>
+:root{
+  --bg:#0b0c0f; --fg:#eceef2; --muted:#a3abb8; --line:#2b3038; --panel:#181b21;
+  --brand:#D7150E; --brand-hover:#B01009; --brand-soft:#3a1019; color-scheme:dark;
+  --s-gray50:#f9fafb; --s-border:#e5e7eb; --s-ink:#1a1a1a; --s-navy:#0b1329; --s-slate100:#f1f5f9; --s-blue:#2563eb;
+  --font:'Open Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);margin:0;overflow:hidden}
+.app{height:100%}
+.top{display:none}
+.brand{font-size:26px;font-weight:700;letter-spacing:-.05em}
+.brand b{color:var(--brand)}
+.top p{margin:0;color:var(--muted);font-size:14px}
+.player{position:relative;height:100%;min-width:0;display:flex;background:#000}
+.vwrap{flex:1;min-width:0;min-height:0;container-type:size;display:grid;place-items:center;background:#000;cursor:pointer}
+.player:fullscreen{background:#000}
+.hud{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;gap:10px;padding-top:56px;padding-bottom:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0));transition:opacity .35s,transform .35s}
+.player.idle .hud{opacity:0;transform:translateY(14px);pointer-events:none}
+.player.idle .hud:focus-within{opacity:1;transform:none;pointer-events:auto}
+.player.idle .vwrap{cursor:none}
+
+.stage{position:relative;width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#000}
+.canvas{position:absolute;inset:0;font-size:1cqw;font-family:var(--font);color:var(--s-ink);line-height:1.35;background:var(--s-gray50)}
+.canvas svg{display:block}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav{position:absolute;top:0;left:0;right:0;height:7em;background:#fff;border-bottom:.1em solid var(--s-border);box-shadow:0 .1em .5em rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;padding:0 4em;z-index:5}
+.logo{font-size:2.8em;font-weight:700;letter-spacing:-.05em;color:#000;line-height:1}
+.logo b{color:var(--brand)}
+.links{display:flex;gap:3em}
+.links span{font-size:1.2em;font-weight:600;color:#4b5563;padding:.55em 0;border-bottom:.17em solid transparent;transition:color .3s,border-color .3s}
+.links span.on{color:var(--brand);border-color:var(--brand)}
+.navic{display:flex;gap:1.8em;color:#4b5563;font-size:2em}
+.stage[data-scene="urbin"] .nav{opacity:0}
+
+.scene{position:absolute;inset:7em 0 0 0;visibility:hidden;opacity:0;overflow:hidden;transition:opacity .45s,visibility 0s .45s}
+.scene.active{visibility:visible;opacity:1;transition:opacity .45s}
+.scene.full{inset:0;z-index:6}
+.rv{opacity:0;transform:translateY(1.6em);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+
+.sec-title{margin:0;text-align:center;font-size:2.6em;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#000;line-height:1.1}
+.bar{width:4.8em;height:.4em;background:var(--brand);margin:.9em auto .8em}
+.sub{margin:0;text-align:center;font-size:1.3em;color:#6b7280}
+
+.hero{background:#111}
+.hbg{position:absolute;inset:0;opacity:0;transition:opacity 1s}
+.hbg.on{opacity:1}
+.hbg svg{width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.82))}
+.hero-txt{position:absolute;left:6em;top:50%;transform:translateY(-50%);width:66em;color:#fff;z-index:2}
+.eyebrow{display:block;font-size:1.25em;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#ec3a55;margin-bottom:1.2em}
+.hero h1{margin:0 0 1em;font-size:5.4em;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:1.05}
+.hero p{margin:0;font-size:1.65em;color:#d1d5db;max-width:34em;line-height:1.55}
+@keyframes drive{from{transform:translateX(-24px)}to{transform:translateX(230px)}}
+@keyframes driveL{from{transform:translateX(230px)}to{transform:translateX(-24px)}}
+@keyframes driveV{from{transform:translateY(-14px)}to{transform:translateY(112px)}}
+@keyframes approach{from{transform:translate(0,0) scale(.35);opacity:0}15%{opacity:1}to{transform:translate(var(--dx),56px) scale(1.7);opacity:1}}
+.anim{animation-timing-function:linear;animation-iteration-count:infinite}
+
+.s2{background:var(--s-gray50);padding-top:3.6em}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:2em;padding:0 5em;margin-top:3em}
+.acard{background:#fff;border:.1em solid var(--s-border);border-radius:.6em;padding:2.2em;display:flex;flex-direction:column;justify-content:space-between;min-height:21em;min-width:0}
+.acard .ic{font-size:3em;color:var(--brand)}
+.acard h3{margin:.9em 0 .5em;font-size:1.6em;font-weight:700;text-transform:uppercase;color:#000}
+.acard p{margin:0 0 1.4em;font-size:1.2em;color:#4b5563;line-height:1.5}
+.lnk{display:flex;align-items:center;gap:.6em;font-size:1.05em;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.07em}
+.acard.rv.in{box-shadow:0 1em 2.4em -.6em rgba(0,0,0,.12)}
+
+.s3{background:var(--s-gray50);padding-top:3em}
+.s3 .sec-title{font-size:2.2em}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:2em;padding:0 4em;margin-top:2em}
+.ccard{background:#fff;border:.1em solid var(--s-border);border-radius:.6em;padding:1.6em;min-width:0}
+.ccard h3{margin:0 0 .8em;font-size:1.25em;font-weight:700;color:#111}
+.ccard svg{width:100%;height:auto}
+.ccard .cap{margin:.9em 0 0;font-size:1em;color:#6b7280;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:.4em 1em;margin-top:.9em;font-size:.9em;color:#4b5563}
+.legend i{display:inline-block;width:1.1em;height:.35em;border-radius:.2em;margin-right:.4em;vertical-align:middle}
+.draw{fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s ease-out}
+.in .draw{stroke-dashoffset:0}
+.bar-r{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.in .bar-r{transform:scaleY(1)}
+.val{opacity:0;transition:opacity .5s 1.1s}
+.in .val{opacity:1}
+.note{position:absolute;right:4em;bottom:1.2em;font-size:.95em;color:#6b7280}
+
+.s4{background:var(--s-gray50);padding:3.2em 4.5em 0;display:grid;grid-template-columns:1.05fr 1fr;gap:3em;align-items:start}
+.srch{background:#fff;border-top:.4em solid var(--brand);border-radius:.8em;box-shadow:0 1.4em 3.4em rgba(0,0,0,.14);padding:2em}
+.srch h3{margin:0 0 1.2em;font-size:1.6em;font-weight:700;display:flex;align-items:center;gap:.6em;color:#1f2937}
+.srch h3 .ico{color:var(--brand)}
+.sbox{display:flex;border:.2em solid #d1d5db;border-radius:.4em;overflow:hidden;transition:border-color .3s}
+.sbox.focus{border-color:var(--brand)}
+.sbox .t{flex:1;padding:.9em 1.1em;font-size:1.25em;color:#374151;min-height:2.9em;display:flex;align-items:center}
+.sbox .t .ph{color:#9ca3af}
+.sbox .b{background:var(--brand);color:#fff;font-weight:700;font-size:1.05em;padding:0 1.8em;display:flex;align-items:center;text-transform:uppercase;letter-spacing:.05em}
+.reslab{margin:1.6em 0 .8em;font-size:.95em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#6b7280}
+.res{background:#f9fafb;border:.1em solid #e5e7eb;border-radius:.5em;padding:.9em 1.2em;margin-bottom:.8em}
+.res strong{display:block;font-size:1.25em;color:#111}
+.res span{font-size:1.05em;color:#4b5563}
+.rec{background:#fff;border-radius:.8em;border:.1em solid var(--s-border);padding:2em;box-shadow:0 1em 2.4em -.8em rgba(0,0,0,.12)}
+.rec h3{margin:0;font-size:1.9em;font-weight:800;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:.6em}
+.rec h3 .ico{color:var(--brand)}
+.rec>p{margin:.8em 0 1.2em;font-size:1.2em;color:#4b5563;line-height:1.5}
+.stat{display:inline-flex;align-items:center;gap:.6em;font-size:.95em;font-weight:600;color:#047857;background:#ecfdf5;border-radius:99em;padding:.3em 1em;margin-bottom:1.2em}
+.stat i{width:.8em;height:.8em;border-radius:50%;background:#22c55e}
+.ritem{border-left:.35em solid var(--brand);background:#f9fafb;padding:.8em 1.2em;margin-bottom:.8em;border-radius:0 .4em .4em 0}
+.ritem strong{display:block;font-size:1.15em;color:#111}
+.ritem span{font-size:1em;color:#6b7280}
+.ex{font-size:.9em;color:#6b7280;margin-top:.4em}
+
+.s5{background:var(--s-gray50);padding:3em 4.5em 0}
+.dhead{background:#fff;border-left:.5em solid var(--brand);border-radius:0 .6em .6em 0;box-shadow:0 .2em .8em rgba(0,0,0,.06);padding:2em 2.4em;display:flex;align-items:center;justify-content:space-between;gap:2em}
+.dhead .l{display:flex;align-items:center;gap:1.2em}
+.dhead .dot{width:3.2em;height:3.2em;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1em}
+.dhead .dot .ico{width:1.7em;height:1.7em}
+.dhead h2{margin:0;font-size:2.1em;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:#000}
+.dhead p{margin:.4em 0 0;font-size:1.1em;color:#4b5563;max-width:48em}
+.pill{background:var(--brand);color:#fff;font-size:.95em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:99em;padding:.5em 1.4em;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6em;margin:1.8em 0}
+.met{background:#fff;border:.1em solid var(--s-border);border-top:.4em solid;border-radius:.4em;padding:1.4em 1.6em}
+.met h4{margin:0 0 .4em;font-size:.95em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b7280}
+.met b{display:block;font-size:2.2em;color:#111;line-height:1.1}
+.met span{display:block;margin-top:.4em;font-size:.95em;font-weight:600}
+.dform{background:#fff;border:.1em solid var(--s-border);border-radius:.6em;padding:1.8em 2.2em}
+.dform h3{margin:0 0 .4em;font-size:1.5em;font-weight:700;text-transform:uppercase;color:#111}
+.dform>p{margin:0 0 1em;font-size:1.05em;color:#4b5563}
+.ta{border:.1em solid #d1d5db;border-radius:.4em;padding:.9em 1.1em;font-size:1.2em;color:#374151;min-height:3.8em;transition:border-color .3s}
+.ta.focus{border-color:var(--brand)}
+.dform .go{display:inline-flex;align-items:center;gap:.8em;margin-top:1em;background:var(--brand);color:#fff;font-size:1em;font-weight:700;text-transform:uppercase;letter-spacing:.07em;border-radius:.4em;padding:.9em 1.6em;transition:transform .15s}
+.dform .go.press{transform:scale(.95)}
+.dres{margin-top:.9em;font-size:1.05em;color:#4b5563;background:#f9fafb;border:.1em solid #e5e7eb;border-radius:.4em;padding:.7em 1em;display:none}
+.dres.in{display:block}
+
+.s6{background:var(--s-gray50)}
+.home-hero{position:absolute;left:0;right:0;top:7em;height:23em;background:linear-gradient(#0e0e10,#1d1d21);color:#fff;padding:5.5em 6em}
+.home-hero em{font-style:normal;display:block;font-size:1.1em;font-weight:700;letter-spacing:.2em;color:#ec3a55;margin-bottom:.8em;text-transform:uppercase}
+.home-hero h2{margin:0;font-size:3.3em;font-weight:800;text-transform:uppercase;line-height:1.05;max-width:20em}
+.home-cards{position:absolute;left:5em;right:5em;top:34em;display:grid;grid-template-columns:repeat(4,1fr);gap:2em}
+.home-cards i{display:block;height:10em;background:#fff;border:.1em solid var(--s-border);border-radius:.6em}
+.fab{position:absolute;right:2.4em;bottom:2.4em;height:5.6em;border-radius:2.8em;background:#fff;border:.1em solid #d1d5db;box-shadow:0 1em 2.5em rgba(0,0,0,.18);display:flex;align-items:center;padding-right:1.7em;font-size:1.1em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#000;z-index:3;transition:transform .15s,opacity .4s}
+.fab.press{transform:scale(.94)}
+.fab .rb{width:5.6em;height:5.6em;display:grid;place-items:center;position:relative;color:var(--brand);font-size:1em}
+.fab .rb .ico{width:2.6em;height:2.6em}
+.fab .rb i{position:absolute;top:1.2em;right:1.2em;width:1em;height:1em;border-radius:50%;background:#22c55e;border:.2em solid #fff}
+.shade{position:absolute;inset:0;background:rgba(15,23,42,.74);backdrop-filter:blur(.3em);opacity:0;transition:opacity .4s;z-index:4}
+.shade.in{opacity:1}
+.modal{position:absolute;left:3em;right:3em;top:2.2em;bottom:2.2em;background:#fff;border-radius:1.6em;overflow:hidden;display:flex;flex-direction:column;z-index:5;opacity:0;transform:translateY(2.4em) scale(.97);transition:opacity .45s,transform .55s cubic-bezier(.16,1,.3,1)}
+.modal.in{opacity:1;transform:none}
+.mbar{flex:none;height:6em;background:var(--s-navy);display:flex;align-items:center;justify-content:space-between;padding:0 2em;color:#fff}
+.mbar .l{display:flex;align-items:center;gap:1.2em}
+.sq{width:3.8em;height:3.8em;border-radius:1em;background:linear-gradient(to top right,#dc2626,#f43f5e);display:grid;place-items:center;color:#fff;flex:none}
+.sq .ico{width:2em;height:2em}
+.mbar h2{margin:0;font-size:1.6em;font-weight:800;letter-spacing:.03em;display:inline}
+.mpill{display:inline-block;margin-left:.9em;font-size:.85em;font-weight:700;color:#f87171;background:rgba(239,68,68,.2);border:.1em solid rgba(239,68,68,.3);border-radius:99em;padding:.25em .9em;text-transform:uppercase;letter-spacing:.08em;vertical-align:.25em}
+.mbar small{display:block;margin-top:.3em;font-size:.95em;color:#94a3b8}
+.mbar .r{display:flex;align-items:center;gap:1em}
+.coords{display:flex;align-items:center;gap:.7em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05em;color:#22d3ee;background:#1e293b;border:.1em solid #334155;border-radius:.8em;padding:.6em 1.1em}
+.coords .ico{color:#f87171}
+.mb{display:flex;align-items:center;gap:.6em;background:#1e293b;border:.1em solid #334155;color:#e2e8f0;font-size:.95em;font-weight:600;border-radius:.8em;padding:.65em 1em}
+.mbody{flex:1;display:flex;min-height:0}
+.aside{width:38%;flex:none;border-right:.1em solid #e2e8f0;padding:1.4em;display:flex;flex-direction:column;gap:1.1em;overflow:hidden;background:#fff}
+.tabs{display:flex;gap:.3em;background:#f1f5f9;border:.1em solid #e2e8f0;border-radius:1em;padding:.3em;font-size:1em;font-weight:700;color:#475569}
+.tabs span{flex:1;text-align:center;padding:.6em .3em;border-radius:.7em}
+.tabs .a{background:#fff;color:#2563eb;box-shadow:0 .1em .3em rgba(0,0,0,.08)}
+.mapbox{background:#f8fafc;border:.1em solid #e2e8f0;border-radius:1em;padding:.9em}
+.maph{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7em;font-size:.85em;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#334155}
+.layers{display:flex;gap:.3em;background:#fff;border:.1em solid #e2e8f0;border-radius:.7em;padding:.2em;font-size:.95em;text-transform:none;letter-spacing:0}
+.layers span{padding:.25em .7em;border-radius:.5em;font-weight:600;color:#475569}
+.layers .a{background:#2563eb;color:#fff;font-weight:700}
+.layers .z{color:#e11d48}
+.mapsvg{width:100%;height:auto;border-radius:.7em;border:.1em solid #cbd5e1}
+.mlab{font-size:.85em;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:.5em}
+.chips{display:flex;flex-wrap:wrap;gap:.45em}
+.chip{padding:.4em .8em;background:#fff;border:.1em solid #e2e8f0;border-radius:.5em;font-size:.95em;color:#334155;font-weight:500;transition:all .3s}
+.chip.in{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#f1f5f9}
+.chat{flex:1;min-height:0;overflow:hidden;padding:1.5em 2em;display:flex;flex-direction:column;justify-content:flex-end;gap:1.2em}
+.msg{display:none;align-items:flex-start;gap:1.1em}
+.msg.in{display:flex;animation:pop .45s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(1.4em)}to{opacity:1;transform:none}}
+.msg.me{justify-content:flex-end}
+.av{width:3.6em;height:3.6em;border-radius:1em;background:linear-gradient(to top right,#dc2626,#f43f5e);color:#fff;display:grid;place-items:center;flex:none}
+.av .ico{width:2em;height:2em}
+.bub{background:#fff;border:.1em solid #e2e8f0;border-radius:1.4em;border-top-left-radius:0;padding:1.2em 1.5em;font-size:1.15em;line-height:1.5;color:#1e293b;min-width:0}
+.bub b{color:#dc2626}
+.bub small{display:block;font-size:.9em;color:#475569;margin-top:.5em}
+.bub .nm{display:block;font-weight:700;margin-bottom:.4em}
+.qrow{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.9em;padding-top:.8em;border-top:.1em solid #f1f5f9}
+.qb{padding:.4em .9em;background:#f1f5f9;border-radius:.8em;font-weight:600;font-size:.85em;color:#334155}
+.bub.you{background:#1e293b;border-color:#1e293b;color:#fff;border-radius:1.4em;border-top-right-radius:0;max-width:78%}
+.dict{background:#fff;border:.1em solid #e2e8f0;border-radius:1.2em;overflow:hidden;flex:1;min-width:0}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:1em;padding:1em 1.4em;border-bottom:.1em solid #e2e8f0}
+.dh h4{margin:0;font-size:1.2em;font-weight:700;color:#0f172a}
+.dh p{margin:.2em 0 0;font-size:.9em;color:#64748b}
+.dh .m{text-align:right;font-size:.9em;color:#64748b}
+.dh .m strong{color:#1e293b}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:.6em 1.4em;padding:.9em 1.4em;background:#f8fafc;border-bottom:.1em solid #e2e8f0}
+.facts span{font-size:.85em;color:#64748b}
+.facts b{display:block;font-size:1.08em;color:#1e293b}
+.facts b.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1em}
+.facts b.bl{color:#1d4ed8}
+.dt{font-size:.98em}
+.tr{display:grid;grid-template-columns:1.55fr 1fr 1.2fr;gap:.6em;padding:.55em 1.4em;border-top:.1em solid #f1f5f9;align-items:center}
+.tr.hd{background:#f1f5f9;font-weight:700;font-size:.92em;color:#334155;border-top:0}
+.tr.row{opacity:0;transform:translateX(-1em);transition:opacity .5s,transform .5s}
+.tr.row.in{opacity:1;transform:none}
+.tr .rs{font-weight:700;color:#1d4ed8}
+.tr .rs.g{color:#047857}
+.tr.row.in .rs{animation:flash 1.4s ease}
+@keyframes flash{0%{background:#fde2e6}100%{background:transparent}}
+.inbar{flex:none;position:relative;background:#fff;border-top:.1em solid #e2e8f0;padding:1em 1.6em}
+.field{display:flex;align-items:center;gap:1em;background:#f8fafc;border:.1em solid #cbd5e1;border-radius:1.2em;padding:.55em .7em .55em 1.4em;font-size:1.15em;transition:all .3s}
+.field.focus{border-color:#dc2626;background:#fff;box-shadow:0 0 0 .2em rgba(220,38,38,.18)}
+.field .tx{flex:1;min-width:0;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field .tx .ph{color:#94a3b8}
+.field .mic{color:#94a3b8;font-size:1.3em}
+.field .snd{width:2.6em;height:2.6em;border-radius:.8em;background:#dc2626;color:#fff;display:grid;place-items:center;transition:transform .15s}
+.field .snd.press{transform:scale(.88)}
+.load{position:absolute;top:-3.4em;left:1.6em;background:rgba(255,255,255,.96);border:.1em solid #e2e8f0;border-radius:99em;padding:.45em 1.3em;color:#2563eb;font-weight:600;font-size:1.05em;display:none;align-items:center;gap:.7em;box-shadow:0 .2em .8em rgba(0,0,0,.08)}
+.load.in{display:flex}
+.spin{width:1em;height:1em;border:.2em solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bnr{position:absolute;left:50%;bottom:2.4em;transform:translate(-50%,2em);background:var(--brand);color:#fff;font-weight:700;font-size:1.9em;padding:.6em 1.3em;border-radius:.5em;opacity:0;transition:opacity .5s,transform .5s;z-index:7;white-space:nowrap;box-shadow:0 1em 3em rgba(0,0,0,.35)}
+.bnr.in{opacity:1;transform:translate(-50%,0)}
+.cursor{position:absolute;width:3em;height:3em;z-index:9;pointer-events:none;filter:drop-shadow(0 .2em .3em rgba(0,0,0,.4));left:0;top:0;opacity:0}
+.cursor svg{width:100%;height:100%}
+.cursor::after{content:"";position:absolute;left:-.4em;top:-.4em;width:1.6em;height:1.6em;border-radius:50%;border:.2em solid var(--brand);opacity:0;transform:scale(.4)}
+.cursor.press::after{animation:ripple .5s ease-out}
+@keyframes ripple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+
+.s7{background:var(--s-ink);color:#fff;border-top:.5em solid var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3em}
+.s7 .logo{font-size:7em;color:#fff}
+.s7 h2{margin:.5em 0 0;font-size:2.4em;font-weight:600;color:#e5e7eb}
+.s7 .ln{width:6em;height:.4em;background:var(--brand);margin:1.6em auto}
+.crew{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em 2.2em;font-size:1.5em;font-weight:600;max-width:60em}
+.s7 .ft{margin-top:2.2em;font-size:1.15em;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af}
+
+.fadeg{opacity:0;transition:opacity .7s}
+.fadeg.in{opacity:1}
+.big{padding:4em 8em 0}
+.kick{display:block;font-size:1.2em;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--brand);margin-bottom:1em}
+.big h2{margin:0;font-size:4.2em;font-weight:800;line-height:1.1;letter-spacing:-.01em;max-width:18em;color:#000}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4em;margin-top:3.6em}
+.pcard{background:#fff;border:.1em solid var(--s-border);border-radius:.6em;padding:2.2em;min-width:0}
+.pcard .ic{font-size:3em;color:var(--brand)}
+.pcard h3{margin:.8em 0 .5em;font-size:1.7em;font-weight:700;color:#000}
+.pcard p{margin:0;font-size:1.3em;color:#4b5563;line-height:1.5}
+.punch{margin-top:2.4em;font-size:2em;font-weight:700;color:var(--brand)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4em;padding:0 5em;margin-top:3.4em;position:relative}
+.flowline{position:absolute;left:14%;right:14%;top:2.7em;height:.2em;background:#e5e7eb;z-index:0}
+.step{text-align:center;position:relative;min-width:0}
+.step .dotn{width:5.4em;height:5.4em;margin:0 auto;border-radius:50%;background:#fff;border:.2em solid var(--brand);color:var(--brand);display:grid;place-items:center;position:relative;z-index:1}
+.step .dotn .ico{width:2.4em;height:2.4em}
+.step b{display:block;margin-top:.7em;font-size:1.5em;color:#000}
+.step span{display:block;margin-top:.5em;font-size:1.15em;color:#4b5563;line-height:1.45}
+.step .n{margin-top:1.2em;font-size:.95em;font-weight:700;letter-spacing:.14em;color:var(--brand)}
+.urbband{margin:3em 5em 0;padding:1.4em 2em;border-radius:.6em;background:var(--s-navy);color:#fff;display:flex;align-items:center;gap:1.2em;font-size:1.35em}
+.s9{padding:2.6em 4.5em 0;display:grid;grid-template-columns:1.5fr 1fr;gap:3em;align-items:start}
+.bigmap{background:#fff;border:.1em solid var(--s-border);border-radius:.8em;padding:1.4em;min-width:0}
+.bigmap svg{width:100%;height:auto;border-radius:.6em;border:.1em solid #cbd5e1}
+.tbar{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em;font-size:1.05em}
+.tbar span{background:#fff;border:.1em solid #e2e8f0;border-radius:.5em;padding:.4em .9em;font-weight:600;color:#334155;transition:all .4s}
+.tbar span.base{background:var(--s-ink);border-color:var(--s-ink);color:#fff}
+.tbar span.in{background:var(--brand);border-color:var(--brand);color:#fff}
+.chips2{display:flex;flex-wrap:wrap;gap:.5em;margin-top:1.1em}
+.chips2 i{font-style:normal;padding:.35em .8em;background:#f8fafc;border:.1em solid #e2e8f0;border-radius:.5em;font-size:.95em;color:#334155}
+.tlist{display:grid;gap:1.6em;min-width:0}
+.titem{border-left:.35em solid var(--brand);padding-left:1.2em}
+.titem b{display:block;font-size:1.5em;color:#000}
+.titem span{display:block;margin-top:.3em;font-size:1.15em;color:#4b5563;line-height:1.45}
+.s10{padding:2.6em 4.5em 0;display:grid;grid-template-columns:1.1fr 1fr;gap:3em;align-items:start}
+.calc{background:#fff;border:.1em solid var(--s-border);border-radius:.8em;padding:2em 2.2em;min-width:0}
+.calc h3{margin:0;font-size:1.8em;font-weight:800;text-transform:uppercase;color:#000}
+.cap2{margin:.3em 0 0;font-size:1.05em;color:#6b7280}
+.fld{display:grid;grid-template-columns:1fr 13em;gap:.4em 1em;align-items:center;margin-top:1em;font-size:1.25em}
+.fld label{color:#374151;font-weight:600}
+.fld .v{border:.1em solid #d1d5db;border-radius:.4em;padding:.35em .7em;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em;font-weight:700;color:#111;text-align:right;background:#fff}
+.resbox{margin-top:1.4em;background:#f9fafb;border:.1em solid #e5e7eb;border-radius:.6em;padding:1em 1.6em;font-size:1.25em}
+.resbox div{display:flex;justify-content:space-between;gap:1em;padding:.3em 0}
+.resbox strong{color:#111;font-variant-numeric:tabular-nums}
+.resbox .sep{border-top:.1em solid #e5e7eb;margin-top:.3em;padding-top:.6em}
+.cgo{display:inline-flex;align-items:center;gap:.7em;margin-top:1.2em;background:var(--brand);color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05em;padding:.8em 1.4em;border-radius:.4em}
+.form{display:grid;gap:1.4em;min-width:0}
+.fm{background:#fff;border:.1em solid var(--s-border);border-left:.35em solid var(--brand);border-radius:.4em;padding:1.1em 1.5em}
+.fm small{display:block;font-size:.95em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7280}
+.fm b{display:block;margin-top:.3em;font-size:1.5em;color:#111;font-variant-numeric:tabular-nums}
+.s11{padding:2.6em 4.5em 0;display:grid;grid-template-columns:1fr 1.5fr;gap:3em;align-items:start}
+.filt{background:#fff;border:.1em solid #ced4da;border-radius:.6em;padding:1.6em 1.8em;min-width:0}
+.filt h5{margin:0 0 .5em;font-size:1em;letter-spacing:.1em;text-transform:uppercase;color:#6b7280}
+.filt p{margin:0 0 1.2em;font-size:1.25em;color:#1f2937;font-weight:600;line-height:1.5}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin-top:1em;font-size:1.2em;color:#4b5563}
+.cnt b{background:var(--brand);color:#fff;border-radius:99em;padding:.1em .8em;font-variant-numeric:tabular-nums}
+.cnt b.tot{background:#4b5563}
+.bank{background:#fff;border:.1em solid #ced4da;border-radius:.6em;overflow:hidden;min-width:0}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:1em 1.6em;border-bottom:.2em solid var(--brand)}
+.bhead b{font-size:1.5em;color:var(--brand)}
+.pillc{font-size:.95em;font-weight:700;color:var(--brand);background:#FDECEA;border:.1em solid #f5c2cb;border-radius:99em;padding:.2em .9em;white-space:nowrap}
+.acc{border:.1em solid #e5e7eb;border-radius:.4em;margin:.8em 1.2em;overflow:hidden}
+.acc h4{margin:0;background:#f3f4f6;padding:.7em 1.1em;font-size:1.25em;font-weight:700;color:#1f2937}
+.acc>div{padding:.4em 1.1em .6em}
+.leaf{display:flex;gap:.7em;align-items:center;padding:.35em .5em;border-left:.25em solid transparent;border-radius:.3em;font-size:1.12em;color:#333;transition:background .4s,color .4s,border-color .4s}
+.leaf i{width:1em;height:1em;border:.12em solid #9ca3af;border-radius:.2em;flex:none;transition:all .3s}
+.leaf.in{background:#FDECEA;color:#7a0b1c;font-weight:600;border-left-color:var(--brand)}
+.leaf.in i{background:var(--brand);border-color:var(--brand)}
+.bl{display:grid;gap:1.4em;margin-top:3em}
+.bl div{display:flex;align-items:center;gap:1.2em;font-size:2em;font-weight:600;color:#111}
+.bl .tick{font-style:normal;width:1.5em;height:1.5em;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.bl .tick .ico{width:.9em;height:.9em;stroke-width:2.6}
+.disc{margin:2em 0 0;font-size:1.2em;color:#6b7280}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;padding:0}
+.btn:hover{border-color:var(--brand)}
+.btn:focus-visible,.chap button:focus-visible,#seek:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn[aria-pressed="true"],.btn[aria-expanded="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn .fillic{fill:currentColor;stroke:none}
+#seek{flex:1;min-width:140px;accent-color:var(--brand);height:28px}
+.time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.caption{margin:0;padding-left:14px;border-left:4px solid var(--brand);font-size:17px;line-height:1.5;color:#fff;max-width:60em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.chap{max-height:32vh;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chap button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:6px 12px;cursor:pointer}
+.chap button:hover{border-color:var(--brand)}
+.chap button[aria-current="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.dd{position:relative}
+.btn.wide{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font:600 13px var(--font)}
+.btn.wide .car{width:16px;height:16px;transition:transform .2s}
+.btn.wide[aria-expanded="true"] .car{transform:rotate(180deg)}
+
+.chap-panel{position:absolute;right:0;bottom:calc(100% + 10px);width:min(320px,86vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.65);z-index:40;overflow:hidden;display:flex;flex-direction:column}
+.chap-panel[hidden]{display:none!important}
+.chap-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#12151b;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:#fff}
+.chap-head span{color:#fff;display:flex;align-items:center;gap:6px}
+.chap-close{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:0;transition:all .15s}
+.chap-close:hover{background:#2b3038;color:#fff}
+.chap-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none}
+
+.dd .chap{max-height:min(48vh,340px);overflow-y:auto;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:6px;margin:0;list-style:none}
+.dd .chap li{display:block}
+.dd .chap button{display:flex;align-items:center;width:100%;text-align:left;border:0;border-radius:8px;background:transparent;padding:8px 10px;font-size:13px;color:var(--fg);cursor:pointer}
+.dd .chap button:hover{background:#262b33}
+.dd .chap button[aria-current="true"]{background:var(--brand);color:#fff}
+.top-back-btn{position:absolute;top:max(16px,env(safe-area-inset-top,16px));left:max(16px,env(safe-area-inset-left,16px));z-index:30;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(15,23,42,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:opacity .3s,transform .3s,background .2s,border-color .2s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.top-back-btn:hover{background:var(--brand);border-color:var(--brand);transform:translateY(-1px);color:#fff}
+.top-back-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.player.idle .top-back-btn{opacity:0;transform:translateY(-8px);pointer-events:none}
+.player.idle .top-back-btn:focus-visible{opacity:1;transform:none;pointer-events:auto}
+
+.seek-wrap{position:relative;flex:1;min-width:140px;display:flex;align-items:center}
+.seek-tooltip{position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);background:rgba(24,27,33,.95);backdrop-filter:blur(6px);color:#fff;padding:5px 10px;border-radius:6px;border:1px solid var(--line);font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.45);z-index:50;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seek-tooltip b{color:var(--brand);font-size:11px}
+.seek-tooltip span{color:#d1d5db;font-size:10px}
+
+.osd{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;pointer-events:none;z-index:60;opacity:0;transition:opacity .22s ease,transform .22s cubic-bezier(.18,.89,.32,1.28);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.osd.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.osd svg{width:24px;height:24px;stroke:var(--brand);stroke-width:2.2;fill:none}
+
+.btn.text-btn{font-weight:700;font-size:12px;color:var(--fg);width:42px}
+.btn.text-btn:hover{color:var(--brand)}
+.caption.hidden-cc{display:none!important}
+
+.help-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);padding:16px}
+.help-modal[hidden]{display:none!important}
+.help-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:440px;width:100%;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.help-box h3{margin:0 0 14px;font-size:17px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.help-box h3 span{color:var(--brand)}
+.help-list{display:grid;grid-template-columns:1fr auto;gap:10px 16px;font-size:13px;color:#d1d5db;margin:16px 0}
+.help-list kbd{background:#2b3038;padding:2px 7px;border-radius:5px;border:1px solid #4b5563;font-family:monospace;font-weight:bold;color:#fff;font-size:12px}
+.help-close{width:100%;padding:10px;border-radius:8px;background:var(--brand);color:#fff;border:0;font-weight:700;font-size:13px;cursor:pointer;margin-top:6px}
+.help-close:hover{background:var(--brand-hover)}
+
+@media (max-width:768px){
+  .controls{gap:6px}
+  .btn{width:36px;height:36px}
+  .btn svg{width:17px;height:17px}
+  .btn.text-btn{width:36px;font-size:11px}
+  .time{font-size:12px;min-width:70px}
+  .caption{font-size:14px;padding-left:10px;border-left-width:3px}
+  .top-back-btn span{display:none}
+  .top-back-btn{padding:8px;border-radius:50%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .rv,.msg.in,.modal,.bnr{transition-duration:.01s;animation-duration:.01s}
+  .draw,.bar-r{transition-duration:.01s}
+  .anim{animation:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.3 4.5 5.3"/></symbol>
+<symbol id="i-robot" viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.5" r="1"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-7z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+</defs></svg>
+
+<main class="app">
+  <header class="top">
+    <div class="brand">Urban<b>Build</b></div>
+    <p>Video del proyecto · EXPOLITEC 2026B · Escuela Politécnica de Guadalajara</p>
+  </header>
+
+  <section class="player" id="player" aria-label="Reproductor de video de UrbanBuild">
+    <a href="index.html" class="top-back-btn" id="topBackBtn" aria-label="Volver a la página principal de UrbanBuild" title="Volver al inicio (UrbanBuild)">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Volver al inicio</span>
+    </a>
+    <div id="osd" class="osd" hidden></div>
+    <div class="vwrap" id="vwrap">
+    <div class="stage" id="stage" data-scene="0">
+      <div class="canvas" id="canvas" aria-hidden="true">
+        <nav class="nav" id="nav">
+          <div class="logo">Urban<b>Build</b></div>
+          <div class="links"><span>Inicio</span><span>Estadísticas</span><span>Normativa</span><span>Recomendaciones</span><span>Toma de Decisiones</span></div>
+          <div class="navic"><svg class="ico"><use href="#i-shield"/></svg><svg class="ico"><use href="#i-search"/></svg></div>
+        </nav>
+
+        <section class="scene hero" data-i="0">
+          <div class="hbg" id="hbg0"></div><div class="hbg" id="hbg1"></div><div class="hbg" id="hbg2"></div>
+          <div class="hero-txt">
+            <span class="eyebrow rv" data-at="200">Sistema de Movilidad Inteligente</span>
+            <h1 class="rv" data-at="500">Inteligencia Artificial para un Futuro Seguro</h1>
+            <p class="rv" data-at="1000">De los datos a mejores ciudades. Analizamos datos de demostración de movilidad urbana para generar recomendaciones de intervención basadas en normativa vigente.</p>
+          </div>
+        </section>
+
+        <section class="scene" data-key="problema">
+          <div class="big">
+            <span class="kick rv" data-at="300">El problema</span>
+            <h2 class="rv" data-at="1200">Las ciudades deciden la movilidad con información dispersa.</h2>
+            <div class="trio">
+              <div class="pcard rv" data-at="9000"><svg class="ico ic"><use href="#i-bars"/></svg><h3>Datos dispersos</h3><p>La información de tráfico y movilidad está repartida en distintas fuentes y formatos.</p></div>
+              <div class="pcard rv" data-at="16000"><svg class="ico ic"><use href="#i-book"/></svg><h3>Normativa extensa</h3><p>Reglamentos y planes difíciles de consultar y de aplicar a cada predio.</p></div>
+              <div class="pcard rv" data-at="23000"><svg class="ico ic"><use href="#i-team"/></svg><h3>Decisiones lentas</h3><p>Sin un respaldo claro, priorizar una intervención lleva tiempo.</p></div>
+            </div>
+            <div class="punch rv" data-at="29500">UrbanBuild lo reúne en una sola plataforma.</div>
+          </div>
+        </section>
+
+        <section class="scene s2" data-i="1">
+          <h2 class="sec-title rv" data-at="200">Arquitectura del Sistema</h2>
+          <div class="bar rv" data-at="400"></div>
+          <p class="sub rv" data-at="600">Selecciona cualquier fase para acceder a su módulo dedicado.</p>
+          <div class="arch">
+            <div class="acard rv" data-at="1300"><div><svg class="ico ic"><use href="#i-bars"/></svg><h3>1. Estadísticas</h3><p>Conteo de peatones y vehículos a partir de foto o video.</p></div><div class="lnk">Ver Estadísticas <svg class="ico"><use href="#i-arrow"/></svg></div></div>
+            <div class="acard rv" data-at="2300"><div><svg class="ico ic"><use href="#i-book"/></svg><h3>2. Normativa</h3><p>Cruce de datos con reglamentos y normativas municipales vigentes.</p></div><div class="lnk">Ver Documentos PDF <svg class="ico"><use href="#i-arrow"/></svg></div></div>
+            <div class="acard rv" data-at="3300"><div><svg class="ico ic"><use href="#i-bulb"/></svg><h3>3. Recomendaciones</h3><p>Guía de intervención visual y estructural con fundamento normativo.</p></div><div class="lnk">Ver Reportes <svg class="ico"><use href="#i-arrow"/></svg></div></div>
+            <div class="acard rv" data-at="4300"><div><svg class="ico ic"><use href="#i-team"/></svg><h3>4. Toma de Decisiones</h3><p>Panel ejecutivo para priorización de proyectos y presupuesto.</p></div><div class="lnk">Acceder al Panel <svg class="ico"><use href="#i-arrow"/></svg></div></div>
+          </div>
+        </section>
+
+        <section class="scene" data-key="flujo">
+          <h2 class="sec-title rv" data-at="200" style="padding-top:1.4em">Cómo funciona</h2>
+          <div class="bar rv" data-at="400"></div>
+          <p class="sub rv" data-at="600">De los datos a la decisión, en cinco pasos.</p>
+          <div class="flow">
+            <div class="flowline"></div>
+            <div class="step rv" data-at="4000"><div class="dotn"><svg class="ico"><use href="#i-pin"/></svg></div><span class="n">PASO 1</span><b>Datos de movilidad</b><span>Se reúnen los datos de movilidad.</span></div>
+            <div class="step rv" data-at="11000"><div class="dotn"><svg class="ico"><use href="#i-bars"/></svg></div><span class="n">PASO 2</span><b>Estadísticas</b><span>Se analizan en gráficas y estadísticas.</span></div>
+            <div class="step rv" data-at="18000"><div class="dotn"><svg class="ico"><use href="#i-book"/></svg></div><span class="n">PASO 3</span><b>Normativa</b><span>Se cruzan con reglamentos vigentes.</span></div>
+            <div class="step rv" data-at="25000"><div class="dotn"><svg class="ico"><use href="#i-bulb"/></svg></div><span class="n">PASO 4</span><b>Recomendaciones</b><span>Se proponen intervenciones con fundamento.</span></div>
+            <div class="step rv" data-at="32000"><div class="dotn"><svg class="ico"><use href="#i-team"/></svg></div><span class="n">PASO 5</span><b>Decisión</b><span>El panel ayuda a priorizar proyectos.</span></div>
+          </div>
+          <div class="urbband rv" data-at="38000"><div class="sq"><svg class="ico"><use href="#i-robot"/></svg></div><div>El asistente <b>URBIN</b> responde dudas territoriales y normativas en cualquier punto del proceso.</div></div>
+        </section>
+
+        <section class="scene s3" data-i="2">
+          <h2 class="sec-title rv" data-at="200">Estadísticas y análisis de movilidad</h2>
+          <div class="bar rv" data-at="350"></div>
+          <div class="charts">
+            <div class="ccard rv" data-at="900"><h3>Cruces acumulados (autos y personas)</h3><div id="chA"></div>
+              <div class="legend"><span><i style="background:#D7150E"></i>autos_in</span><span><i style="background:#2563eb"></i>autos_out</span><span><i style="background:#6b7280"></i>autos_middle</span><span><i style="background:#16a34a"></i>personas_in</span><span><i style="background:#d97706"></i>personas_out</span></div>
+              <p class="cap">Monitoreo de entradas, salidas y puntos intermedios en nodos aéreos.</p></div>
+            <div class="ccard rv" data-at="3200"><h3>Conteo de objetos por segundo</h3><div id="chB"></div>
+              <p class="cap">Clasificación de autos, bicicletas, buses, camiones, motos y personas.</p></div>
+            <div class="ccard rv" data-at="5500"><h3>Total por carril y composición vehicular</h3><div id="chC"></div>
+              <div class="legend"><span><i style="background:#D7150E"></i>Izq 1 (OUT)</span><span><i style="background:#d97706"></i>Izq 2 (OUT)</span><span><i style="background:#2563eb"></i>Der 1 (IN)</span><span><i style="background:#16a34a"></i>Der 2 (IN)</span></div>
+              <p class="cap">Desglose del flujo acumulado entre carriles de entrada y salida.</p></div>
+          </div>
+          <div class="note rv" data-at="1500">Datos ilustrativos</div>
+        </section>
+
+        <section class="scene s4" data-i="3">
+          <div class="srch rv" data-at="300">
+            <h3><svg class="ico"><use href="#i-search"/></svg>Búsqueda Documental Global (RAG)</h3>
+            <div class="sbox" id="sbox"><div class="t" id="q"></div><div class="b">Buscar</div></div>
+            <div class="reslab rv" data-at="3400">Resultados en la Base Documental</div>
+            <div class="res rv" data-at="3700"><strong>Código Urbano para el Estado de Jalisco</strong><span>Coeficientes de ocupación (COS) y utilización del suelo (CUS).</span></div>
+            <div class="res rv" data-at="4400"><strong>POTmet</strong><span>Ordenamiento territorial de la zona metropolitana.</span></div>
+            <div class="res rv" data-at="5100"><strong>Plan Parcial de Desarrollo Urbano</strong><span>Zonificación, usos del suelo y restricciones por predio.</span></div>
+          </div>
+          <div class="rec rv" data-at="5900">
+            <h3><svg class="ico"><use href="#i-bulb"/></svg>Recomendaciones</h3>
+            <p>Cruce experto de telemetría urbana con leyes, reglamentos municipales y códigos de urbanismo de una base documental vectorizada.</p>
+            <div class="stat"><i></i>Base documental disponible</div>
+            <div class="ritem rv" data-at="6700"><strong>Reforzar cruces peatonales en zonas de alto flujo</strong><span>Fundamento: Código Urbano para el Estado de Jalisco</span></div>
+            <div class="ritem rv" data-at="7500"><strong>Reordenar carriles según el flujo registrado</strong><span>Fundamento: Plan Parcial de Desarrollo Urbano</span></div>
+            <div class="ex rv" data-at="8200">Ejemplos ilustrativos</div>
+          </div>
+        </section>
+
+        <section class="scene s5" data-i="4">
+          <div class="dhead rv" data-at="200">
+            <div class="l"><div class="dot"><svg class="ico"><use href="#i-team"/></svg></div>
+              <div><h2>Toma de Decisiones y Panel Ejecutivo</h2><p>Solicita un análisis estratégico al API. Este sitio no autoriza obras ni registra presupuestos.</p></div></div>
+            <span class="pill">Panel Ejecutivo</span>
+          </div>
+          <div class="metrics">
+            <div class="met rv" data-at="1000" style="border-top-color:#3b82f6"><h4>Proyectos en cola</h4><b>—</b><span style="color:#2563eb">Sin fuente conectada</span></div>
+            <div class="met rv" data-at="1400" style="border-top-color:#22c55e"><h4>Obras autorizadas</h4><b>—</b><span style="color:#16a34a">Sin fuente conectada</span></div>
+            <div class="met rv" data-at="1800" style="border-top-color:#a855f7"><h4>Cumplimiento normativo</h4><b>—</b><span style="color:#9333ea">Se evalúa por consulta</span></div>
+            <div class="met rv" data-at="2200" style="border-top-color:var(--brand)"><h4>Impacto peatonal estimado</h4><b>—</b><span style="color:var(--brand)">Sin estudio conectado</span></div>
+          </div>
+          <div class="dform rv" data-at="2900">
+            <h3>Análisis para toma de decisiones</h3>
+            <p>Pide al API un análisis con la evidencia disponible. La respuesta es asesoría.</p>
+            <div class="ta" id="dq"></div>
+            <div class="go" id="dgo">Consultar API <svg class="ico"><use href="#i-send"/></svg></div>
+            <div class="dres" data-at="6800" id="dres">Consultando el API…</div>
+          </div>
+        </section>
+
+        <section class="scene full s6" data-i="5" id="sc6">
+          <div class="home-hero"><em>Sistema de Movilidad Inteligente</em><h2>Inteligencia Artificial para un Futuro Seguro</h2></div>
+          <div class="home-cards"><i></i><i></i><i></i><i></i></div>
+          <div class="fab rv" data-at="300" id="fab"><div class="rb"><svg class="ico"><use href="#i-robot"/></svg><i></i></div>URBIN IA</div>
+          <div class="shade" data-at="2600"></div>
+          <div class="modal" data-at="2700">
+            <div class="mbar">
+              <div class="l"><div class="sq"><svg class="ico"><use href="#i-cog"/></svg></div>
+                <div><div><h2>URBIN · IA</h2><span class="mpill">Visor Urbano ZMG</span></div><small>Ingeniería Vial, Normativa RAG Jalisco</small></div></div>
+              <div class="r"><div class="coords"><svg class="ico"><use href="#i-pin"/></svg>20.6668, -103.3868</div>
+                <div class="mb"><svg class="ico" style="color:#f87171"><use href="#i-trash"/></svg>Borrar chat</div>
+                <div class="mb"><svg class="ico" style="color:#60a5fa"><use href="#i-down"/></svg>Exportar</div></div>
+            </div>
+            <div class="mbody">
+              <aside class="aside">
+                <div class="tabs"><span class="a">Mapa GIS</span><span>COS / CUS</span></div>
+                <div class="mapbox">
+                  <div class="maph"><span>GIS Zonificación ZMG</span><span class="layers"><span class="a">Calles</span><span>Satélite</span><span class="z">Zonificación</span></span></div>
+                  <div id="mapsvg"></div>
+                </div>
+                <div><div class="mlab">9 Municipios Metropolitanos ZMG:</div>
+                  <div class="chips"><span class="chip" data-at="11500" id="chipGdl">Guadalajara</span><span class="chip">Zapopan</span><span class="chip">Tlaquepaque</span><span class="chip">Tlajomulco</span><span class="chip">Tonalá</span><span class="chip">El Salto</span><span class="chip">Juanacatlán</span><span class="chip">Ixtlahuacán</span><span class="chip">Zapotlanejo</span></div></div>
+              </aside>
+              <div class="main">
+                <div class="chat">
+                  <div class="msg" data-at="3300"><div class="av"><svg class="ico"><use href="#i-robot"/></svg></div>
+                    <div class="bub"><span class="nm">URBIN</span>Bienvenido al Asistente de Inteligencia Urbana <b>URBIN</b>. El sistema está <b>especializado en la Zona Metropolitana de Guadalajara (ZMG)</b>. Selecciona un predio en el mapa, solicita dictámenes normativos o usa los botones de consulta rápida.
+                      <div class="qrow"><span class="qb">Dictamen Territorial</span><span class="qb">Zonificación PPDU</span><span class="qb">COS / CUS</span><span class="qb">Atlas de Riesgo</span><span class="qb">Giros Comerciales SARE</span></div></div></div>
+                  <div class="msg me" data-at="8800"><div class="bub you">Tengo un predio de 350 m² en Guadalajara. ¿Cuánto puedo construir y qué restricciones tiene?</div></div>
+                  <div class="msg" data-at="11500"><div class="av"><svg class="ico"><use href="#i-robot"/></svg></div>
+                    <div class="dict">
+                      <div class="dh"><div><h4>DICTAMEN TÉCNICO URBANÍSTICO SIMULADO</h4><p>Plataforma URBIN / Visor Urbano Guadalajara</p></div><div class="m">Fecha: 2026-10-14<br>Folio: <strong>URB-ZMG-2026-089</strong></div></div>
+                      <div class="facts">
+                        <div><span>Ubicación / Coordenadas</span><b class="mono">20.6668, -103.3868</b></div>
+                        <div><span>Superficie del predio</span><b>350.00 m²</b></div>
+                        <div><span>Zonificación primaria</span><b class="bl">MC-3 (Mixto Central)</b></div>
+                        <div><span>Instrumento normativo</span><b>Plan Parcial Guadalajara</b></div>
+                      </div>
+                      <div class="dt">
+                        <div class="tr hd"><span>Parámetro</span><span>Norma aplicable</span><span>Cálculo resultante</span></div>
+                        <div class="tr row" data-at="12400"><span>COS (Ocupación del Suelo)</span><span>0.70 máx.</span><span class="rs"><span class="num" data-at="12400" data-to="245" data-dec="2" data-suf=" m² desplante">0.00 m² desplante</span></span></div>
+                        <div class="tr row" data-at="13500"><span>CUS (Utilización del Suelo)</span><span>2.10 máx.</span><span class="rs"><span class="num" data-at="13500" data-to="735" data-dec="2" data-suf=" m² total">0.00 m² total</span></span></div>
+                        <div class="tr row" data-at="14600"><span>Área libre y permeable mín.</span><span>30% (1 - COS)</span><span class="rs g"><span class="num" data-at="14600" data-to="105" data-dec="2" data-suf=" m²">0.00 m²</span></span></div>
+                        <div class="tr row" data-at="15700"><span>Restricción frontal</span><span>3.00 metros lineales</span><span class="rs">Obligatoria</span></div>
+                        <div class="tr row" data-at="16800"><span>Cajones de estacionamiento</span><span>1 cajón c/ 100 m² cons.</span><span class="rs"><span class="num" data-at="16800" data-to="4" data-dec="0" data-suf=" cajones">0 cajones</span></span></div>
+                      </div>
+                    </div></div>
+                </div>
+                <div class="inbar">
+                  <div class="load" data-at="9200" data-until="11500"><span class="spin"></span>Procesando solicitud territorial...</div>
+                  <div class="field" id="field"><div class="tx" id="ctx"></div><svg class="ico mic"><use href="#i-mic"/></svg><div class="snd" id="snd"><svg class="ico"><use href="#i-send"/></svg></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bnr" data-at="18600">Del problema a la solución en segundos, con fundamento normativo.</div>
+          <div class="cursor" id="cursor"><svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.8 1.6L9 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+        </section>
+
+        <section class="scene s9" data-key="mapa">
+          <div class="bigmap rv" data-at="300">
+            <div class="tbar"><span data-at="4000">A–B</span><span data-at="10000">Polígono</span><span data-at="15800">Radio ⋮ 50 m</span><span data-at="16900">100 m</span><span data-at="18000">150 m</span><span data-at="19100">300 m</span></div>
+            <div id="bigmap"></div>
+            <div class="tbar" style="margin:1em 0 0"><span class="base">Calles</span><span>Satélite</span><span data-at="22000">Zonificación</span></div>
+            <div class="chips2 rv" data-at="27000"><i>Guadalajara</i><i>Zapopan</i><i>Tlaquepaque</i><i>Tlajomulco</i><i>Tonalá</i><i>El Salto</i><i>Juanacatlán</i><i>Ixtlahuacán</i><i>Zapotlanejo</i></div>
+          </div>
+          <div class="tlist">
+            <div class="titem rv" data-at="3000"><b>Medición A – B</b><span>Mide distancias viales entre dos puntos del mapa.</span></div>
+            <div class="titem rv" data-at="9000"><b>Polígono de predio</b><span>Traza el predio y calcula su superficie en m².</span></div>
+            <div class="titem rv" data-at="15000"><b>Radios de 50, 100, 150 y 300 m</b><span>Analiza el entorno inmediato de un punto.</span></div>
+            <div class="titem rv" data-at="21000"><b>Capas del mapa</b><span>Calles, satélite y zonificación.</span></div>
+            <div class="titem rv" data-at="27000"><b>9 municipios de la ZMG</b><span>De Guadalajara a Zapotlanejo.</span></div>
+          </div>
+        </section>
+
+        <section class="scene s10" data-key="cos">
+          <div class="calc rv" data-at="300">
+            <h3>Calculadora COS / CUS</h3>
+            <p class="cap2">Coeficientes del Código Urbano de Jalisco y Planes Parciales.</p>
+            <div class="fld">
+              <label>Superficie del predio (m²)</label><div class="v">350</div>
+              <label>COS permitido</label><div class="v">0.70</div>
+              <label>CUS permitido</label><div class="v">2.10</div>
+              <label>Niveles máx.</label><div class="v">4</div>
+              <label>Giro destino</label><div class="v">Mixto Central (MC)</div>
+            </div>
+            <div class="resbox rv" data-at="9000">
+              <div><span>Área máx. de desplante (huella)</span><strong class="num" data-at="9000" data-to="245" data-dec="2" data-suf=" m²">0.00 m²</strong></div>
+              <div><span>Superficie máx. construible</span><strong class="num" data-at="12000" data-to="735" data-dec="2" data-suf=" m²">0.00 m²</strong></div>
+              <div><span>Área libre / permeable mín.</span><strong class="num" data-at="15000" data-to="105" data-dec="2" data-suf=" m²">0.00 m²</strong></div>
+              <div class="sep"><span>Cajones de estacionamiento req.</span><strong class="num" data-at="18000" data-to="4" data-dec="0" data-suf=" cajones">0 cajones</strong></div>
+            </div>
+            <div class="cgo rv" data-at="24000">Incorporar al dictamen del asistente <svg class="ico"><use href="#i-send"/></svg></div>
+          </div>
+          <div class="form">
+            <div class="fm rv" data-at="9500"><small>Desplante</small><b>350 × 0.70 = 245.00 m²</b></div>
+            <div class="fm rv" data-at="12500"><small>Superficie construible</small><b>350 × 2.10 = 735.00 m²</b></div>
+            <div class="fm rv" data-at="15500"><small>Área libre y permeable</small><b>350 − 245 = 105.00 m²</b></div>
+            <div class="fm rv" data-at="27000"><small>Mismos valores del dictamen de URBIN</small><b>MC-3 · Plan Parcial Guadalajara</b></div>
+          </div>
+        </section>
+
+        <section class="scene s11" data-key="ind">
+          <div class="filt rv" data-at="300">
+            <h5>Cobertura geográfica</h5><p>Zona Metropolitana de Guadalajara (ZMG)</p>
+            <h5>Programas</h5><p style="font-size:1.1em">INEGI Censo de Población y Vivienda 2020<br>INEGI Directorio Económico (DENUE) 2024<br>Encuesta de Seguridad Pública Urbana (ENSU) ZMG</p>
+            <div class="cnt rv" data-at="3000"><b id="indn">0</b> indicadores seleccionados de un total de <b class="tot">25903</b></div>
+            <div class="cgo rv" data-at="27000">Analizar zona <svg class="ico"><use href="#i-search"/></svg></div>
+          </div>
+          <div class="bank rv" data-at="1500">
+            <div class="bhead"><b>Banco de Indicadores</b><span class="pillc">INEGI CPV/DENUE</span></div>
+            <div class="acc"><h4>Demografía y Sociedad</h4><div>
+              <div class="leaf" data-at="9000"><i></i>Población total en el entorno censal (AGEB)</div>
+              <div class="leaf" data-at="14000"><i></i>Densidad poblacional bruta (hab/hectárea)</div>
+            </div></div>
+            <div class="acc"><h4>Economía y Sectores Productivos</h4><div>
+              <div class="leaf"><i></i>Población económicamente activa (PEA)</div>
+              <div class="leaf" data-at="19000"><i></i>Total de unidades económicas registradas (DENUE)</div>
+            </div></div>
+            <div class="acc"><h4>Geografía y Medio Ambiente</h4><div>
+              <div class="leaf" data-at="24000"><i></i>Áreas verdes urbanas públicas por habitante (m²/hab)</div>
+            </div></div>
+            <div class="acc"><h4>Gobierno, Seguridad y Justicia</h4><div>
+              <div class="leaf"><i></i>Percepción de seguridad pública urbana (ENSU ZMG)</div>
+            </div></div>
+          </div>
+        </section>
+
+        <section class="scene" data-key="ben">
+          <div class="big">
+            <span class="kick rv" data-at="300">Lo que aporta</span>
+            <h2 class="rv" data-at="1000">Mejores decisiones para la ciudad.</h2>
+            <div class="bl">
+              <div class="rv" data-at="6000"><i class="tick"><svg class="ico"><use href="#i-check"/></svg></i>Decisiones con respaldo normativo</div>
+              <div class="rv" data-at="11000"><i class="tick"><svg class="ico"><use href="#i-check"/></svg></i>Consulta de normativa en segundos</div>
+              <div class="rv" data-at="16000"><i class="tick"><svg class="ico"><use href="#i-check"/></svg></i>Datos de movilidad en un solo lugar</div>
+              <div class="rv" data-at="21000"><i class="tick"><svg class="ico"><use href="#i-check"/></svg></i>Enfoque en los 9 municipios de la ZMG</div>
+            </div>
+            <p class="disc rv" data-at="26000">Los dictámenes del asistente son simulados. La decisión final corresponde a la autoridad competente.</p>
+          </div>
+        </section>
+
+        <section class="scene full s7" data-i="6">
+          <div class="logo rv" data-at="300">Urban<b>Build</b></div>
+          <h2 class="rv" data-at="1100">Inteligencia artificial para mejores ciudades</h2>
+          <div class="ln rv" data-at="1800"></div>
+          <div class="crew">
+            <span class="rv" data-at="2300">Omar González</span><span class="rv" data-at="2550">Jesús Ramos</span><span class="rv" data-at="2800">Óscar Muñiz</span><span class="rv" data-at="3050">Ángel Carrillo</span><span class="rv" data-at="3300">Alexander Lozano</span>
+          </div>
+          <div class="ft rv" data-at="4200">EXPOLITEC 2026B · Escuela Politécnica de Guadalajara</div>
+        </section>
+      </div>
+    </div>
+
+    </div>
+    <div class="hud" id="hud">
+    <p class="caption" id="caption"></p>
+    <div class="controls">
+      <button class="btn primary" id="bPlay" type="button" aria-label="Pausar"><svg id="icPlay" viewBox="0 0 24 24"></svg></button>
+      <button class="btn" id="bPrev10" type="button" aria-label="Retroceder 10 segundos" title="Retroceder 10s (←)"><svg viewBox="0 0 24 24"><path d="M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/><text x="12" y="16" font-size="7.5" font-weight="bold" fill="currentColor" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+      <button class="btn" id="bNext10" type="button" aria-label="Adelantar 10 segundos" title="Adelantar 10s (→)"><svg viewBox="0 0 24 24"><path d="M23 4v6h-6M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/><text x="12" y="16" font-size="7.5" font-weight="bold" fill="currentColor" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+      <button class="btn" id="bRestart" type="button" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5"/></svg></button>
+      <div class="seek-wrap">
+        <input id="seek" type="range" min="0" max="600000" step="100" value="0" aria-label="Posición del video" autocomplete="off">
+        <div id="seekTooltip" class="seek-tooltip" hidden></div>
+      </div>
+      <span class="time" id="time">0:00 / 10:00</span>
+      <button class="btn text-btn" id="bSpeed" type="button" aria-label="Velocidad: 1x" title="Velocidad de reproducción"><span id="speedLbl">1x</span></button>
+      <button class="btn" id="bCaptions" type="button" aria-pressed="true" aria-label="Subtítulos activados" title="Subtítulos (C)"><svg viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 7a2 2 0 0 1 2-2h1a1 1 0 0 1 0 2H9v1h1a1 1 0 0 1 0 2H9a2 2 0 0 1-2-2zm7 0a2 2 0 0 1 2-2h1a1 1 0 0 1 0 2h-1v1h1a1 1 0 0 1 0 2h-1a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="btn" id="bLoop" type="button" aria-pressed="true" aria-label="Repetir en bucle: activado" title="Bucle activado (L)"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+      <button class="btn" id="bVoice" type="button" aria-pressed="false" aria-label="Activar narración con voz" title="Voz (V)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <div class="dd" id="dd">
+        <button class="btn wide" id="bChap" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="chapPanel" title="Capítulos"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span id="chapLbl">Capítulos</span><svg class="car" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <div class="chap-panel" id="chapPanel" hidden>
+          <div class="chap-head">
+            <span><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:2;" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg> Capítulos</span>
+            <button type="button" id="bChapClose" class="chap-close" aria-label="Cerrar lista de capítulos" title="Cerrar (Esc)">
+              <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <ol class="chap" id="chap"></ol>
+        </div>
+      </div>
+      <button class="btn" id="bHelp" type="button" aria-label="Atajos de teclado" title="Atajos de teclado (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
+      <button class="btn" id="bFull" type="button" aria-label="Pantalla completa (F)" title="Pantalla completa (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    </div>
+  </section>
+
+  <div class="help-modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-label="Atajos de teclado">
+    <div class="help-box">
+      <h3><span>Atajos de teclado</span> <button type="button" class="btn" id="bHelpX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></h3>
+      <div class="help-list">
+        <span>Reproducir / Pausar</span><kbd>Espacio / K</kbd>
+        <span>Retroceder 10 segundos</span><kbd>→</kbd>
+        <span>Adelantar 10 segundos</span><kbd>→</kbd>
+        <span>Pantalla completa</span><kbd>F</kbd>
+        <span>Subtítulos (CC)</span><kbd>C</kbd>
+        <span>Voz con narrador</span><kbd>V</kbd>
+        <span>Repetir en bucle</span><kbd>L</kbd>
+        <span>Velocidad de video</span><kbd>S</kbd>
+        <span>Reiniciar presentación</span><kbd>R</kbd>
+        <span>Saltar por porcentaje</span><kbd>0 – 9</kbd>
+        <span>Ver esta ayuda</span><kbd>?</kbd>
+        <span>Cerrar diálogos</span><kbd>Esc</kbd>
+      </div>
+      <button type="button" class="help-close" id="bHelpClose">Entendido</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var SC=[
+    {key:'hero',n:'Inicio',d:30000,k:3.75,nav:0,caps:[
+      [0,'UrbanBuild es una plataforma de inteligencia artificial para entender y mejorar la movilidad de nuestras ciudades.'],
+      [10000,'Analiza la movilidad urbana y genera recomendaciones de intervención basadas en la normativa vigente.'],
+      [20000,'Es un proyecto de estudiantes de la Escuela Politécnica de Guadalajara, presentado en EXPOLITEC 2026B.']]},
+    {key:'problema',n:'El problema',d:35000,k:1,nav:0,caps:[
+      [0,'Pensemos en cómo se toman hoy las decisiones sobre movilidad urbana.'],
+      [9000,'Primero, los datos de tráfico y movilidad están dispersos en distintas fuentes y formatos.'],
+      [16000,'Segundo, la normativa es extensa y resulta difícil saber qué reglas aplican a cada predio.'],
+      [23000,'Tercero, sin un respaldo claro, decidir qué intervención priorizar lleva mucho tiempo.'],
+      [29500,'UrbanBuild reúne datos, normativa y recomendaciones en una sola plataforma.']]},
+    {key:'arq',n:'Módulos',d:55000,k:55/9,nav:0,caps:[
+      [0,'La plataforma se organiza en cuatro módulos que cubren el camino completo, de los datos a la decisión.'],
+      [7500,'El primero es Estadísticas: cuenta peatones y vehículos a partir de una foto o un video.'],
+      [14000,'El segundo es Normativa: cruza los datos con reglamentos y normativas municipales vigentes.'],
+      [20500,'El tercero es Recomendaciones: una guía de intervención visual y estructural, con fundamento normativo.'],
+      [26500,'Y el cuarto es Toma de Decisiones: un panel ejecutivo para priorizar proyectos y presupuesto.'],
+      [38000,'Cada fase tiene su propio módulo dedicado, y todas se conectan entre sí.']]},
+    {key:'flujo',n:'Cómo funciona',d:45000,k:1,nav:0,caps:[
+      [0,'Veamos cómo funciona UrbanBuild, paso a paso.'],
+      [4000,'Primero se reúnen los datos de movilidad.'],
+      [11000,'Después se analizan y se muestran como estadísticas y gráficas.'],
+      [18000,'Luego esos resultados se cruzan con la normativa vigente.'],
+      [25000,'Con ese cruce se generan recomendaciones de intervención con fundamento.'],
+      [32000,'Finalmente, el panel ejecutivo apoya la priorización de proyectos.'],
+      [38000,'A lo largo de todo el proceso, el asistente URBIN responde dudas territoriales y normativas.']]},
+    {key:'est',n:'Estadísticas',d:75000,k:75/12,nav:1,caps:[
+      [0,'En el módulo de Estadísticas se visualiza la movilidad en gráficas claras. Los datos mostrados son ilustrativos.'],
+      [6000,'La primera gráfica muestra los cruces acumulados de autos y de personas, con entradas, salidas y puntos intermedios.'],
+      [20000,'La segunda cuenta los objetos por segundo y los clasifica: autos, bicicletas, buses, camiones, motos y personas.'],
+      [34000,'La tercera muestra el total por carril y cómo se acumula el flujo entre carriles de entrada y de salida.'],
+      [50000,'Con esta información se identifican horas y zonas críticas, y se tiene una base objetiva para proponer cambios.'],
+      [63000,'Estos resultados alimentan a los demás módulos del sistema.']]},
+    {key:'norm',n:'Normativa',d:70000,k:7,nav:2,caps:[
+      [0,'El módulo de Normativa funciona como un buscador documental inteligente.'],
+      [8000,'Se puede buscar por concepto: COS, CUS, rampas, tráfico, o cualquier término del reglamento.'],
+      [24000,'El sistema muestra los documentos relevantes: el Código Urbano para el Estado de Jalisco, el POTmet y el Plan Parcial de Desarrollo Urbano.'],
+      [36000,'Así se consulta la norma que aplica sin revisar documento por documento.'],
+      [41000,'Con esa base, el módulo de Recomendaciones cruza la telemetría urbana con leyes, reglamentos municipales y códigos de urbanismo.'],
+      [53000,'Cada recomendación incluye su fundamento normativo, para poder sustentarla ante la autoridad.'],
+      [62000,'Los ejemplos mostrados son ilustrativos.']]},
+    {key:'dec',n:'Decisiones',d:45000,k:5.625,nav:4,caps:[
+      [0,'El módulo de Toma de Decisiones es un panel ejecutivo para priorizar proyectos y presupuesto.'],
+      [6000,'Resume indicadores como proyectos en cola, obras autorizadas, cumplimiento normativo e impacto peatonal estimado.'],
+      [16000,'También permite pedir un análisis estratégico: se describe el problema o las alternativas y el sistema responde con la evidencia disponible.'],
+      [30000,'Es una herramienta de asesoría: no autoriza obras ni registra presupuestos.'],
+      [38000,'La decisión final siempre corresponde a la autoridad competente.']]},
+    {key:'urbin',n:'URBIN',d:66000,k:3,nav:0,caps:[
+      [0,'Ahora, el asistente URBIN. Está disponible desde cualquier página con este botón flotante.'],
+      [8000,'Al abrirlo aparece el Visor Urbano de la Zona Metropolitana de Guadalajara, con mapa, chat y herramientas.'],
+      [17000,'Veamos un caso: una persona tiene un predio de 350 metros cuadrados en Guadalajara y quiere saber cuánto puede construir.'],
+      [28000,'URBIN procesa la solicitud territorial: ubica el predio, identifica su zonificación y consulta la normativa.'],
+      [36000,'Entrega un dictamen técnico urbanístico, simulado, con folio, coordenadas, zonificación MC-3 y el Plan Parcial aplicable.'],
+      [44000,'El coeficiente de ocupación permite desplantar 245 metros cuadrados, y el de utilización, construir hasta 735 en total.'],
+      [52000,'Se requiere un 30 por ciento de área libre y permeable, 105 metros cuadrados, una restricción frontal de 3 metros y 4 cajones de estacionamiento.'],
+      [59000,'Del problema a la solución en segundos, con fundamento normativo.']]},
+    {key:'mapa',n:'Mapa',d:40000,k:1,nav:-1,caps:[
+      [0,'El visor incluye un mapa con zonificación de toda la Zona Metropolitana.'],
+      [4800,'Con la herramienta A–B se miden distancias viales entre dos puntos.'],
+      [9500,'Con la herramienta de polígono se traza un predio y se calcula su superficie en metros cuadrados.'],
+      [15500,'Los radios de 50, 100, 150 y 300 metros permiten analizar el entorno inmediato.'],
+      [21500,'Las capas permiten cambiar entre calles, satélite y zonificación.'],
+      [27500,'Y el sistema cubre los nueve municipios metropolitanos, desde Guadalajara hasta Zapotlanejo.'],
+      [35000,'Todo está pensado para consultar un predio en un solo lugar.']]},
+    {key:'cos',n:'COS / CUS',d:40000,k:1,nav:-1,caps:[
+      [0,'La calculadora de COS y CUS convierte los coeficientes normativos en superficies concretas.'],
+      [7500,'Para un predio de 350 metros cuadrados con COS de 0.70, el desplante máximo es de 245 metros cuadrados.'],
+      [13500,'Con un CUS de 2.10 se pueden construir hasta 735 metros cuadrados, y el área libre y permeable mínima es de 105.'],
+      [19500,'El sistema también calcula los cajones de estacionamiento requeridos: en este caso, cuatro.'],
+      [25000,'El resultado se puede incorporar al dictamen del asistente, y coincide con el que se vio en el chat.'],
+      [33000,'Así se evita hacer estos cálculos a mano.']]},
+    {key:'ind',n:'Indicadores',d:35000,k:1,nav:-1,caps:[
+      [0,'El Banco de Indicadores conecta el análisis con datos del INEGI.'],
+      [7000,'Reúne más de 25 mil indicadores del Censo de Población y Vivienda, del DENUE y de la encuesta de seguridad pública urbana.'],
+      [12500,'Están organizados por temas: demografía, economía, geografía y medio ambiente, y seguridad.'],
+      [18500,'Se pueden seleccionar varios, como población, densidad, unidades económicas o áreas verdes por habitante.'],
+      [26000,'Los indicadores elegidos se vinculan al dictamen de un predio con la opción Analizar zona.'],
+      [31500,'Así el dictamen incorpora el contexto del entorno del predio.']]},
+    {key:'ben',n:'Beneficios',d:30000,k:1,nav:-1,caps:[
+      [0,'Esto es lo que aporta UrbanBuild a una ciudad como la nuestra.'],
+      [6000,'Primero, decisiones con respaldo normativo, no solo intuición.'],
+      [11000,'Segundo, consulta de normativa en segundos, en lugar de revisar documentos uno por uno.'],
+      [16000,'Tercero, los datos de movilidad reunidos en un solo lugar.'],
+      [21000,'Y cuarto, un enfoque en los nueve municipios de la Zona Metropolitana de Guadalajara.'],
+      [26000,'Los dictámenes son simulados, y la decisión final corresponde siempre a la autoridad competente.']]},
+    {key:'cierre',n:'Cierre',d:34000,k:4.25,nav:0,caps:[
+      [0,'UrbanBuild: inteligencia artificial para mejores ciudades.'],
+      [9000,'Proyecto desarrollado por Omar González, Jesús Ramos, Óscar Muñiz, Ángel Carrillo y Alexander Lozano.'],
+      [20000,'Presentado en EXPOLITEC 2026B, desde la Escuela Politécnica de Guadalajara. Gracias.']]}
+  ];
+  var TOTAL=SC.reduce(function(a,s){return a+s.d},0);
+  var starts=[];SC.reduce(function(a,s){starts.push(a);return a+s.d},0);
+
+  function rnd(seed){var s=seed;return function(){s=(s*16807)%2147483647;return s/2147483647}}
+  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+  var ease=function(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+  var fmt=function(ms){var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)};
+
+  function bgSkyline(){
+    var r=rnd(7),h='<svg viewBox="0 0 200 98" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0d13"/><stop offset=".72" stop-color="#2a0f18"/><stop offset="1" stop-color="#5a1424"/></linearGradient></defs><rect width="200" height="98" fill="url(#gk)"/>';
+    var x=0;
+    while(x<200){
+      var w=8+r()*12,hh=22+r()*46;
+      h+='<rect x="'+x+'" y="'+(78-hh)+'" width="'+(w-1)+'" height="'+hh+'" fill="#12151d"/>';
+      for(var wy=78-hh+3;wy<75;wy+=4)for(var wx=x+1.5;wx<x+w-3;wx+=3.4)if(r()>.55)h+='<rect x="'+wx.toFixed(1)+'" y="'+wy+'" width="1.6" height="2" fill="#f5d77a" opacity="'+(.35+r()*.5).toFixed(2)+'"/>';
+      x+=w;
+    }
+    h+='<rect y="78" width="200" height="20" fill="#0c0d11"/><path d="M0 88H200" stroke="#fff" stroke-opacity=".25" stroke-dasharray="6 5"/>';
+    [[82,5,'drive',9],[93,6.5,'driveL',12],[85,5.5,'drive',14],[91,5,'driveL',8]].forEach(function(c,i){
+      h+='<g class="anim" style="animation-name:'+c[2]+';animation-duration:'+c[3]+'s;animation-delay:-'+(i*3)+'s"><rect x="0" y="'+c[0]+'" width="'+c[1]+'" height="1.8" rx=".9" fill="#1a1c22"/><rect x="'+(c[2]==='drive'?c[1]-1.2:0)+'" y="'+(c[0]+.3)+'" width="1.2" height="1.2" fill="'+(c[2]==='drive'?'#fff6c8':'#ff3b4e')+'"/></g>';
+    });
+    return h+'</svg>';
+  }
+  function bgCross(){
+    var h='<svg viewBox="0 0 200 98" preserveAspectRatio="xMidYMid slice"><rect width="200" height="98" fill="#101217"/>';
+    h+='<rect y="34" width="200" height="30" fill="#1f2229"/><rect x="82" width="36" height="98" fill="#1f2229"/>';
+    h+='<path d="M0 49H78M122 49H200" stroke="#fff" stroke-opacity=".35" stroke-dasharray="5 4"/><path d="M100 0V30M100 68V98" stroke="#fff" stroke-opacity=".35" stroke-dasharray="5 4"/>';
+    for(var i=0;i<8;i++){h+='<rect x="'+(84+i*4.2)+'" y="28" width="2.2" height="5" fill="#fff" opacity=".45"/><rect x="'+(84+i*4.2)+'" y="65" width="2.2" height="5" fill="#fff" opacity=".45"/>';}
+    [[39,'drive',10,'#fff6c8'],[55,'driveL',12,'#ff3b4e'],[43,'drive',15,'#fff6c8']].forEach(function(c,i){
+      h+='<g class="anim" style="animation-name:'+c[1]+';animation-duration:'+c[2]+'s;animation-delay:-'+(i*4)+'s"><rect x="0" y="'+c[0]+'" width="7" height="3.2" rx="1" fill="#2c303a"/><rect x="'+(c[1]==='drive'?5.6:0)+'" y="'+(c[0]+.5)+'" width="1.4" height="2.2" fill="'+c[3]+'"/></g>';
+    });
+    [[89,'#fff6c8'],[108,'#ff3b4e']].forEach(function(c,i){
+      h+='<g class="anim" style="animation-name:driveV;animation-duration:'+(11+i*3)+'s;animation-delay:-'+(i*5)+'s"><rect x="'+c[0]+'" y="0" width="3.2" height="7" rx="1" fill="#2c303a"/><rect x="'+(c[0]+.5)+'" y="5.4" width="2.2" height="1.4" fill="'+c[1]+'"/></g>';
+    });
+    return h+'<rect width="200" height="98" fill="url(#none)"/></svg>';
+  }
+  function bgAvenue(){
+    var r=rnd(21),h='<svg viewBox="0 0 200 98" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1330"/><stop offset=".45" stop-color="#5a1b34"/><stop offset=".46" stop-color="#14151a"/><stop offset="1" stop-color="#0d0e12"/></linearGradient></defs><rect width="200" height="98" fill="url(#gv)"/>';
+    var x=0;while(x<200){var w=6+r()*10,hh=6+r()*18;h+='<rect x="'+x+'" y="'+(44-hh)+'" width="'+(w-.8)+'" height="'+hh+'" fill="#0e0f14"/>';x+=w}
+    h+='<polygon points="100,44 4,98 196,98" fill="#1b1d23"/>';
+    [[-34,-26],[-12,-9],[12,9],[34,26]].forEach(function(p){h+='<line x1="100" y1="44" x2="'+(100+p[0]*1.6)+'" y2="98" stroke="#fff" stroke-opacity=".28" stroke-dasharray="3 3"/>'});
+    h+='<circle cx="62" cy="40" r="1.8" fill="#ff3b4e"/><circle cx="62" cy="40" r="5" fill="#ff3b4e" opacity=".18"/><circle cx="138" cy="40" r="1.8" fill="#34d399"/><circle cx="138" cy="40" r="5" fill="#34d399" opacity=".18"/>';
+    [[-18,'#fff6c8',0],[-6,'#ff3b4e',2.5],[8,'#fff6c8',5],[20,'#ff3b4e',1.2],[-24,'#fff6c8',3.8],[28,'#fff6c8',6.2]].forEach(function(l){
+      h+='<g class="anim" style="animation-name:approach;animation-duration:6.5s;animation-delay:-'+l[2]+'s;--dx:'+(l[0]*1.7)+'px;transform-origin:100px 44px"><circle cx="'+(100+l[0]*.12)+'" cy="46" r=".9" fill="'+l[1]+'"/><circle cx="'+(100+l[0]*.12+1.8)+'" cy="46" r=".9" fill="'+l[1]+'"/></g>';
+    });
+    return h+'</svg>';
+  }
+  $('#hbg0').innerHTML=bgSkyline();$('#hbg1').innerHTML=bgCross();$('#hbg2').innerHTML=bgAvenue();
+
+  var AX='#d1d5db',TX='#6b7280',FF='Open Sans, system-ui, sans-serif';
+  function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.fs||8.5)+'" fill="'+(o.fill||TX)+'" text-anchor="'+(o.a||'start')+'" font-weight="'+(o.w||400)+'" font-family="'+FF+'">'+s+'</text>'}
+  function panel(x0,x1,y0,y1,xmax,ymax,xt,yt){
+    var s='';
+    yt.forEach(function(v){var y=y0-(y0-y1)*v/ymax;s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+y+'" y2="'+y+'" stroke="'+AX+'" stroke-width=".6"'+(v?' stroke-dasharray="2 2"':'')+'/>'+T(x0-4,y+3,v,{a:'end'})});
+    xt.forEach(function(v){var x=x0+(x1-x0)*v/xmax;s+=T(x,y0+10,v,{a:'middle'})});
+    return s+'<line x1="'+x0+'" x2="'+x0+'" y1="'+y1+'" y2="'+y0+'" stroke="'+AX+'"/>';
+  }
+  function stepPath(pts,col,i,x0,x1,y0,y1,xmax,ymax){
+    var X=function(t){return x0+(x1-x0)*t/xmax},Y=function(v){return y0-(y0-y1)*v/ymax};
+    var d='M'+X(0)+' '+Y(0);
+    pts.forEach(function(p){d+=' H'+X(p[0]).toFixed(1)+' V'+Y(p[1]).toFixed(1)});
+    d+=' H'+X(xmax);
+    return '<path class="draw" pathLength="1" d="'+d+'" stroke="'+col+'" style="transition-delay:'+(.5+i*.25)+'s"/>';
+  }
+  function chartA(){
+    var s='<svg viewBox="0 0 300 216" role="img" aria-label="Cruces acumulados">';
+    s+=T(34,12,'Cruces acumulados – AUTOS',{fs:9.5,w:700,fill:'#111'});
+    s+=panel(34,290,88,20,60,8,[0,10,20,30,40,50,60],[0,4,8]);
+    [[[[6,1],[14,2],[22,3],[33,4],[41,5],[50,6],[57,7]],'#D7150E'],[[[9,1],[19,2],[30,3],[38,4],[52,5]],'#2563eb'],[[[12,1],[26,2],[35,3],[47,4],[58,5]],'#6b7280']].forEach(function(a,i){s+=stepPath(a[0],a[1],i,34,290,88,20,60,8)});
+    s+=T(34,114,'Cruces acumulados – PERSONAS',{fs:9.5,w:700,fill:'#111'});
+    s+=panel(34,290,190,122,60,6,[0,10,20,30,40,50,60],[0,3,6]);
+    [[[[10,1],[24,2],[37,3],[49,4]],'#16a34a'],[[[15,1],[31,2],[44,3],[55,4]],'#d97706']].forEach(function(a,i){s+=stepPath(a[0],a[1],i+3,34,290,190,122,60,6)});
+    s+=T(162,210,'Segundos',{a:'middle',fs:8.5});
+    return s+'</svg>';
+  }
+  function chartB(){
+    var cats=[['Auto',12,'#D7150E'],['Bici',3,'#16a34a'],['Bus',2,'#d97706'],['Camión',2,'#6b7280'],['Moto',4,'#7c3aed'],['Persona',9,'#2563eb']];
+    var s='<svg viewBox="0 0 300 196" role="img" aria-label="Conteo de objetos por segundo">'+T(34,12,'Objetos por segundo',{fs:9.5,w:700,fill:'#111'});
+    var x0=34,x1=292,y0=166,y1=24,ymax=12,slot=(x1-x0)/cats.length;
+    s+=panel(x0,x1,y0,y1,1,ymax,[],[0,4,8,12]);
+    cats.forEach(function(c,i){
+      var h=(y0-y1)*c[1]/ymax,x=x0+slot*i+(slot-26)/2;
+      s+='<rect class="bar-r" x="'+x+'" y="'+(y0-h)+'" width="26" height="'+h+'" rx="2" fill="'+c[2]+'" style="transition-delay:'+(.4+i*.15)+'s"/>'+T(x+13,y0-h-4,c[1],{a:'middle',w:700,fill:'#111'}).replace('<text','<text class="val"')+T(x+13,y0+12,c[0],{a:'middle',fs:8})
+    });
+    return s+'</svg>';
+  }
+  function chartC(){
+    var lanes=[['Izq 1 OUT',6,'#D7150E'],['Izq 2 OUT',4,'#d97706'],['Der 1 IN',8,'#2563eb'],['Der 2 IN',7,'#16a34a']];
+    var s='<svg viewBox="0 0 300 206" role="img" aria-label="Total por carril">'+T(34,11,'Total por carril',{fs:9.5,w:700,fill:'#111'});
+    var x0=34,x1=292,y0=80,y1=22,ymax=10,slot=(x1-x0)/4;
+    s+=panel(x0,x1,y0,y1,1,ymax,[],[0,5,10]);
+    lanes.forEach(function(c,i){
+      var h=(y0-y1)*c[1]/ymax,x=x0+slot*i+(slot-30)/2;
+      s+='<rect class="bar-r" x="'+x+'" y="'+(y0-h)+'" width="30" height="'+h+'" rx="2" fill="'+c[2]+'" style="transition-delay:'+(.4+i*.15)+'s"/>'+T(x+15,y0-h-4,c[1],{a:'middle',w:700,fill:'#111'}).replace('<text','<text class="val"')+T(x+15,y0+11,c[0],{a:'middle',fs:7.8})
+    });
+    s+=T(34,112,'Acumulado por segundo',{fs:9.5,w:700,fill:'#111'});
+    s+=panel(34,292,186,126,30,10,[0,5,10,15,20,25,30],[0,5,10]);
+    var data=[[[4,1],[9,2],[15,3],[22,5],[28,6]],[[6,1],[13,2],[20,3],[27,4]],[[3,1],[7,2],[11,3],[16,5],[21,6],[26,8]],[[5,1],[10,3],[17,4],[24,6],[29,7]]];
+    data.forEach(function(d,i){s+=stepPath(d,lanes[i][2],i+3,34,292,186,126,30,10)});
+    s+=T(163,205,'Segundos',{a:'middle'});
+    return s+'</svg>';
+  }
+  $('#chA').innerHTML=chartA();$('#chB').innerHTML=chartB();$('#chC').innerHTML=chartC();
+
+  (function(){
+    var r=rnd(11),s='<svg class="mapsvg" viewBox="0 0 300 160" role="img" aria-label="Mapa de zonificación"><rect width="300" height="160" fill="#e8edf2"/>';
+    for(var gx=0;gx<10;gx++)for(var gy=0;gy<5;gy++){
+      var v=r(),f=v>.9?'#d3e8d5':(v>.5?'#f7f8fa':'#eef1f4');
+      s+='<rect x="'+(gx*30+3)+'" y="'+(gy*32+3)+'" width="24" height="26" rx="2" fill="'+f+'"/>';
+    }
+    s+='<path d="M0 118C60 104 90 140 150 122S250 96 300 112" fill="none" stroke="#b9d7ee" stroke-width="7" stroke-linecap="round"/>';
+    s+='<rect x="0" y="62" width="300" height="5" fill="#fff" stroke="#cfd6de" stroke-width=".6"/><rect x="146" y="0" width="5" height="160" fill="#fff" stroke="#cfd6de" stroke-width=".6"/><path d="M20 160L250 0" stroke="#fff" stroke-width="3.4"/>';
+    s+='<g class="pg" data-at="11500"><polygon points="160,70 178,66 183,84 164,88" fill="rgba(215,21,14,.3)" stroke="#D7150E" stroke-width="1.6"/><g transform="translate(163,38) scale(1.35)"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" fill="#D7150E" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="10" r="2.3" fill="#fff"/></g></g>';
+    s+='<rect x="6" y="6" width="70" height="14" rx="4" fill="#fff" stroke="#e2e8f0"/><text x="12" y="16" font-size="7.5" font-weight="700" fill="#334155" font-family="'+FF+'">A–B   Polígono</text>';
+    s+='<text x="294" y="154" font-size="7.5" font-weight="700" fill="#475569" text-anchor="end" font-family="'+FF+'">Ámbito Metropolitano ZMG</text></svg>';
+    $('#mapsvg').innerHTML=s;
+  })();
+
+  (function(){
+    var r=rnd(5),s='<svg viewBox="0 0 300 170" role="img" aria-label="Mapa con herramientas de medición"><rect width="300" height="170" fill="#e8edf2"/>';
+    for(var gx=0;gx<10;gx++)for(var gy=0;gy<5;gy++){var v=r();s+='<rect x="'+(gx*30+3)+'" y="'+(gy*34+4)+'" width="24" height="27" rx="2" fill="'+(v>.9?'#d3e8d5':(v>.5?'#f7f8fa':'#eef1f4'))+'"/>'}
+    s+='<path d="M0 128C60 112 100 150 160 130S250 104 300 120" fill="none" stroke="#b9d7ee" stroke-width="7" stroke-linecap="round"/>';
+    s+='<rect y="66" width="300" height="5" fill="#fff" stroke="#cfd6de" stroke-width=".6"/><rect x="150" width="5" height="170" fill="#fff" stroke="#cfd6de" stroke-width=".6"/>';
+    s+='<g class="fadeg" data-at="22000"><polygon points="8,8 96,8 96,60 8,60" fill="rgba(215,21,14,.13)" stroke="#D7150E" stroke-width=".6"/><polygon points="158,8 292,8 292,62 158,62" fill="rgba(26,26,26,.10)" stroke="#6b7280" stroke-width=".6"/><polygon points="104,76 292,76 292,162 104,162" fill="rgba(215,21,14,.08)" stroke="#D7150E" stroke-width=".6"/>'+T(196,150,'MC-3',{fs:8,w:700,fill:'#9b0f26'})+'</g>';
+    s+='<g class="fadeg" data-at="4000"><line x1="40" y1="30" x2="124" y2="96" stroke="#D7150E" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="40" cy="30" r="4.4" fill="#D7150E" stroke="#fff" stroke-width="1.2"/><circle cx="124" cy="96" r="4.4" fill="#D7150E" stroke="#fff" stroke-width="1.2"/>'+T(40,32,'A',{a:'middle',fs:5.5,w:800,fill:'#fff'})+T(124,98,'B',{a:'middle',fs:5.5,w:800,fill:'#fff'})+'</g>';
+    [[56,19000],[34,17500],[12,16000]].forEach(function(c){s+='<circle class="fadeg" data-at="'+c[1]+'" cx="171" cy="101" r="'+c[0]+'" fill="rgba(215,21,14,.06)" stroke="#D7150E" stroke-width=".9" stroke-dasharray="3 2"/>'});
+    s+='<g class="fadeg" data-at="10000"><polygon points="160,94 178,90 183,108 164,112" fill="rgba(215,21,14,.32)" stroke="#D7150E" stroke-width="1.6"/><g transform="translate(155,69) scale(1.3)"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z" fill="#D7150E" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="10" r="2.3" fill="#fff"/></g></g>';
+    s+=T(294,165,'Ámbito Metropolitano ZMG',{a:'end',fs:7.5,w:700,fill:'#475569'})+'</svg>';
+    $('#bigmap').innerHTML=s;
+  })();
+
+  var nav=$('#nav'),sc6=$('#sc6');
+  var navClone=nav.cloneNode(true);navClone.removeAttribute('id');navClone.style.zIndex=0;navClone.style.opacity=1;
+  sc6.insertBefore(navClone,sc6.firstChild);
+  var navLinks=$$('.links span',nav);
+
+  var scenes=$$('.scene'),stage=$('#stage'),cap=$('#caption'),seek=$('#seek'),timeEl=$('#time');
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t=reduced?1800:0,playing=!reduced,prev=performance.now(),cur=-1,skip=false,voice=false,seeking=false,K=1,capI=-1,loop=true;
+  var speedLevels=[1,1.25,1.5,2],speedIdx=0,speed=1,captionsVisible=true;
+
+  var chap=$('#chap');
+  SC.forEach(function(s,i){
+    var li=document.createElement('li'),b=document.createElement('button');
+    b.type='button';
+    var num=(i+1<10?'0':'')+(i+1);
+    b.innerHTML='<span style="color:var(--brand);font-weight:700;margin-right:8px;">'+num+'</span><span style="flex:1;">'+s.n+'</span><span style="color:var(--muted);font-size:11px;margin-left:12px;">'+fmt(starts[i])+'</span>';
+    b.style.display='flex';b.style.alignItems='center';
+    b.addEventListener('click',function(){
+      goTo(starts[i]+(i===0?0:150));
+      setMenu(false);
+      wake();
+    });
+    li.appendChild(b);chap.appendChild(li);
+  });
+  var chapBtns=$$('button',chap);
+
+  var osdT=null,osd=$('#osd');
+  function showOsd(iconSvg,text){
+    if(!osd)return;
+    osd.innerHTML=iconSvg+'<span>'+text+'</span>';
+    osd.hidden=false;
+    osd.classList.add('show');
+    clearTimeout(osdT);
+    osdT=setTimeout(function(){
+      osd.classList.remove('show');
+      setTimeout(function(){if(!osd.classList.contains('show'))osd.hidden=true},250);
+    },900);
+  }
+
+  var PLAY='<path class="fillic" d="M7 4.5v15l12-7.5z"/>',PAUSE='<path class="fillic" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>';
+  function updateBtn(){
+    var done=t>=TOTAL-1;
+    $('#icPlay').innerHTML=playing?PAUSE:PLAY;
+    $('#bPlay').setAttribute('aria-label',playing?'Pausar':(done?'Ver de nuevo':'Reproducir'));
+    wake();
+  }
+
+  function typed(el,text,start,cps,l,ph){
+    var n=clamp(Math.floor((l-start)/1000*cps*K),0,text.length);
+    el.innerHTML=n>0?esc(text.slice(0,n)):(ph?'<span class="ph">'+ph+'</span>':'');
+    return n;
+  }
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+  var Q6='Tengo un predio de 350 m² en Guadalajara. ¿Cuánto puedo construir y qué restricciones tiene?';
+  var DQ='¿Qué intervención conviene priorizar en el cruce de mayor flujo peatonal?';
+  var CUR=[[0,86,97],[900,86,97],[2000,89.5,91.2],[2600,89.5,91.2],[4300,63,89.5],[4900,63,89.5],[8200,63,89.5],[8600,93.2,89.5],[9400,93.2,89.5]];
+  function curPos(l){
+    for(var i=1;i<CUR.length;i++){
+      if(l<=CUR[i][0]){var a=CUR[i-1],b=CUR[i],k=ease(clamp((l-a[0])/Math.max(1,b[0]-a[0]),0,1));return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+    }
+    return [CUR[CUR.length-1][1],CUR[CUR.length-1][2]];
+  }
+
+  var hooks={
+    hero:function(l){var k=Math.floor(l/2700)%3;for(var i=0;i<3;i++)$('#hbg'+i).classList.toggle('on',i===k)},
+    norm:function(l){
+      typed($('#q'),'COS, CUS, normativa',1200,12,l,'Busca por concepto: COS, CUS, normativa, rampas, tráfico...');
+      $('#sbox').classList.toggle('focus',l>1000&&l<3600);
+    },
+    dec:function(l){
+      var n=typed($('#dq'),DQ,3600,24,l,'');
+      $('#dq').classList.toggle('focus',l>3500);
+      $('#dgo').classList.toggle('press',l>6500&&l<6750);
+    },
+    urbin:function(l){
+      var p=curPos(l),c=$('#cursor');
+      c.style.left=p[0]+'%';c.style.top=p[1]+'%';
+      c.style.opacity=(l>600&&l<9300)?1:0;
+      c.classList.toggle('press',(l>2300&&l<2800)||(l>8600&&l<9100));
+      $('#fab').classList.toggle('press',l>2300&&l<2500);
+      $('#snd').classList.toggle('press',l>8650&&l<8800);
+      var f=$('#field'),tx=$('#ctx');
+      if(l>=8750){tx.innerHTML='<span class="ph">Escribe tu consulta urbana o pide dictamen del predio...</span>';f.classList.remove('focus')}
+      else{typed(tx,Q6,5000,26,l,'<span class="ph">Escribe tu consulta urbana o pide dictamen del predio...</span>');f.classList.toggle('focus',l>4700)}
+      $$('.num',sc6).forEach(function(el){
+        var at=+el.dataset.at,k=ease(clamp((l-at)/900,0,1)),dec=+el.dataset.dec;
+        el.textContent=(+el.dataset.to*k).toFixed(dec)+el.dataset.suf;
+      });
+    }
+  };
+
+  function countNums(root,l){
+    $$('.num',root).forEach(function(el){
+      var at=+el.dataset.at,k=ease(clamp((l-at)/900,0,1)),dec=+el.dataset.dec;
+      el.textContent=(+el.dataset.to*k).toFixed(dec)+el.dataset.suf;
+    });
+  }
+  hooks.cos=function(l){countNums(scenes[cur],l)};
+  hooks.ind=function(l){var el=$('#indn');if(el)el.textContent=$$('.leaf.in',scenes[cur]).length};
+
+  function applyIn(i,l){
+    $$('[data-at]',scenes[i]).forEach(function(el){
+      var at=+el.dataset.at,un=el.dataset.until,on=l>=at&&(un==null||l<+un);
+      el.classList.toggle('in',on);
+    });
+  }
+  function clearScene(i){$$('.in',scenes[i]).forEach(function(el){el.classList.remove('in')})}
+
+  function render(){
+    var acc=0,i=0;
+    for(;i<SC.length-1;i++){if(t<acc+SC[i].d)break;acc+=SC[i].d}
+    var rl=t-acc,l=rl/SC[i].k;K=SC[i].k;
+    if(i!==cur){
+      if(cur>=0)clearScene(cur);
+      scenes.forEach(function(s,k){s.classList.toggle('active',k===i)});
+      stage.dataset.scene=SC[i].key;cur=i;skip=true;capI=-1;
+      cap.textContent='';
+      chapBtns.forEach(function(b,k){if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+      lbl.textContent=SC[i].n;
+      speak();
+    }
+    var cs=SC[i].caps,ci=0;
+    for(var q=0;q<cs.length;q++){if(rl>=cs[q][0])ci=q}
+    if(ci!==capI){capI=ci;cap.textContent=cs[ci][1];speak()}
+    if(skip){skip=false}else applyIn(i,l);
+    var hk=hooks[SC[i].key];if(hk)hk(l);
+    var ni=SC[i].nav;if(SC[i].key==='norm'&&l>=5600)ni=3;
+    navLinks.forEach(function(a,k){a.classList.toggle('on',k===ni)});
+    if(!seeking)seek.value=t;
+    timeEl.textContent=fmt(t)+' / '+fmt(TOTAL);
+  }
+
+  function frame(now){
+    var dt=Math.min(100,now-prev);prev=now;
+    if(playing){
+      t+=dt*speed;
+      if(t>=TOTAL-1){
+        if(loop){
+          t=0;
+          cur=-1;
+          if(voice&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+        }else{
+          t=TOTAL-1;playing=false;updateBtn();
+          if(voice&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+        }
+      }
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  function goTo(ms){t=clamp(ms,0,TOTAL-1);cur=-1;if(!playing&&ms<TOTAL-1){updateBtn()}render()}
+
+  function stepTime(deltaMs){
+    t=clamp(t+deltaMs,0,TOTAL-1);cur=-1;
+    if(playing){prev=performance.now()}
+    render();wake();
+    var isFwd=deltaMs>0;
+    var icon=isFwd
+      ?'<svg viewBox="0 0 24 24"><path d="M23 4v6h-6M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>'
+      :'<svg viewBox="0 0 24 24"><path d="M1 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>';
+    showOsd(icon,(isFwd?'+10s':'-10s')+' ('+fmt(t)+')');
+  }
+
+  function speak(){
+    if(!voice||!window.speechSynthesis)return;
+    try{
+      speechSynthesis.cancel();
+      if(!playing)return;
+      var u=new SpeechSynthesisUtterance(cap.textContent);u.lang='es-MX';
+      u.rate=Math.min(2,1.02*speed);
+      var vs=speechSynthesis.getVoices();
+      var v=vs.filter(function(x){return /^es[-_]MX/i.test(x.lang)})[0]||vs.filter(function(x){return /^es/i.test(x.lang)})[0];
+      if(v)u.voice=v;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  $('#bPlay').addEventListener('click',function(){
+    if(t>=TOTAL-1){t=0;cur=-1}
+    playing=!playing;prev=performance.now();updateBtn();
+    showOsd(playing?PLAY:PAUSE,playing?'Reproduciendo':'Pausado');
+    if(voice&&window.speechSynthesis){try{playing?speak():speechSynthesis.cancel()}catch(e){}}
+  });
+  $('#bRestart').addEventListener('click',function(){
+    t=0;cur=-1;playing=true;prev=performance.now();updateBtn();render();
+    showOsd('<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4.5h4.5"/></svg>','Reiniciado');
+  });
+
+  var bPrev10=$('#bPrev10'),bNext10=$('#bNext10');
+  if(bPrev10)bPrev10.addEventListener('click',function(){stepTime(-10000)});
+  if(bNext10)bNext10.addEventListener('click',function(){stepTime(10000)});
+
+  var bSpeed=$('#bSpeed'),speedLbl=$('#speedLbl');
+  function setSpeed(idx){
+    speedIdx=idx%speedLevels.length;
+    speed=speedLevels[speedIdx];
+    if(speedLbl)speedLbl.textContent=speed+'x';
+    if(bSpeed){
+      bSpeed.setAttribute('aria-label','Velocidad: '+speed+'x');
+      bSpeed.title='Velocidad de reproducción ('+speed+'x)';
+    }
+    showOsd('<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>','Velocidad '+speed+'x');
+    wake();
+  }
+  if(bSpeed)bSpeed.addEventListener('click',function(){setSpeed(speedIdx+1)});
+
+  var bCaptions=$('#bCaptions');
+  function toggleCaptions(force){
+    captionsVisible=typeof force==='boolean'?force:!captionsVisible;
+    cap.classList.toggle('hidden-cc',!captionsVisible);
+    if(bCaptions){
+      bCaptions.setAttribute('aria-pressed',captionsVisible);
+      bCaptions.title=captionsVisible?'Ocultar subtítulos (C)':'Mostrar subtítulos (C)';
+    }
+    showOsd('<svg viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 7a2 2 0 0 1 2-2h1a1 1 0 0 1 0 2H9v1h1a1 1 0 0 1 0 2H9a2 2 0 0 1-2-2zm7 0a2 2 0 0 1 2-2h1a1 1 0 0 1 0 2h-1v1h1a1 1 0 0 1 0 2h-1a2 2 0 0 1-2-2z"/></svg>',captionsVisible?'Subtítulos activados':'Subtítulos desactivados');
+    wake();
+  }
+  if(bCaptions)bCaptions.addEventListener('click',function(){toggleCaptions()});
+
+  var seekTooltip=$('#seekTooltip');
+  if(seek&&seekTooltip){
+    seek.addEventListener('pointermove',function(e){
+      var rect=seek.getBoundingClientRect();
+      var pct=clamp((e.clientX-rect.left)/rect.width,0,1);
+      var hoverMs=pct*TOTAL;
+      var acc=0,chName=SC[0].n;
+      for(var k=0;k<SC.length;k++){
+        if(hoverMs<acc+SC[k].d){chName=(k+1)+'. '+SC[k].n;break}
+        acc+=SC[k].d;
+      }
+      seekTooltip.style.left=(pct*100)+'%';
+      seekTooltip.innerHTML='<b>'+fmt(hoverMs)+'</b><span>'+chName+'</span>';
+      seekTooltip.hidden=false;
+    });
+    seek.addEventListener('pointerleave',function(){seekTooltip.hidden=true});
+    seek.addEventListener('pointerdown',function(){seekTooltip.hidden=true});
+  }
+
+  seek.addEventListener('input',function(){seeking=true;t=clamp(+seek.value,0,TOTAL-1);cur=-1;render();wake()});
+  seek.addEventListener('change',function(){seeking=false});
+  seek.addEventListener('pointerup',function(){seeking=false});
+
+  var bc=$('#bChap'),dd=$('#dd'),lbl=$('#chapLbl'),chapPanel=$('#chapPanel'),bChapClose=$('#bChapClose');
+  function setMenu(open){
+    chapPanel.hidden=!open;bc.setAttribute('aria-expanded',open);
+    if(open){var c=$('[aria-current="true"]',chap);if(c)c.scrollIntoView({block:'nearest'});if(bChapClose)bChapClose.focus()}
+    wake();
+  }
+  bc.addEventListener('click',function(e){e.stopPropagation();setMenu(chapPanel.hidden)});
+  if(bChapClose)bChapClose.addEventListener('click',function(e){e.stopPropagation();setMenu(false);bc.focus()});
+  chap.addEventListener('click',function(e){if(e.target.closest('button'))setMenu(false)});
+  document.addEventListener('click',function(e){if(!chapPanel.hidden&&!dd.contains(e.target))setMenu(false)});
+
+  var bl=$('#bLoop');
+  bl.addEventListener('click',function(){
+    loop=!loop;bl.setAttribute('aria-pressed',loop);
+    bl.setAttribute('aria-label',loop?'Repetir en bucle: activado':'Repetir en bucle: desactivado');
+    bl.title=loop?'Bucle activado (L)':'Bucle desactivado (L)';
+    showOsd('<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>',loop?'Bucle activado':'Bucle desactivado');
+    wake();
+  });
+  var bv=$('#bVoice');
+  if(!window.speechSynthesis){bv.hidden=true}
+  bv.addEventListener('click',function(){
+    voice=!voice;bv.setAttribute('aria-pressed',voice);
+    if(voice){if(!playing&&t<TOTAL-1){playing=true;prev=performance.now();updateBtn()}speak()}
+    else{try{speechSynthesis.cancel()}catch(e){}}
+    showOsd('<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>',voice?'Narración activada':'Narración desactivada');
+    wake();
+  });
+
+  var helpModal=$('#helpModal'),bHelp=$('#bHelp'),bHelpX=$('#bHelpX'),bHelpClose=$('#bHelpClose');
+  function toggleHelp(open){
+    if(!helpModal)return;
+    var isOpen=typeof open==='boolean'?open:helpModal.hidden;
+    helpModal.hidden=!isOpen;
+    if(isOpen){wake();if(bHelpClose)bHelpClose.focus()}
+  }
+  if(bHelp)bHelp.addEventListener('click',function(){toggleHelp(true)});
+  if(bHelpX)bHelpX.addEventListener('click',function(){toggleHelp(false)});
+  if(bHelpClose)bHelpClose.addEventListener('click',function(){toggleHelp(false)});
+  if(helpModal)helpModal.addEventListener('click',function(e){if(e.target===helpModal)toggleHelp(false)});
+
+  var player=$('#player');
+  $('#bFull').addEventListener('click',function(){
+    try{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(player.requestFullscreen)player.requestFullscreen().catch(function(){});
+    }catch(e){}
+    wake();
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+    var k=e.key;
+    if(e.code==='Space'||k==='k'||k==='K'){
+      e.preventDefault();$('#bPlay').click();
+    }else if(k==='ArrowLeft'){
+      e.preventDefault();stepTime(-10000);
+    }else if(k==='ArrowRight'){
+      e.preventDefault();stepTime(10000);
+    }else if(k==='f'||k==='F'){
+      e.preventDefault();$('#bFull').click();
+    }else if(k==='c'||k==='C'){
+      e.preventDefault();toggleCaptions();
+    }else if(k==='s'||k==='S'){
+      e.preventDefault();setSpeed(speedIdx+1);
+    }else if(k==='l'||k==='L'){
+      e.preventDefault();bl.click();
+    }else if(k==='v'||k==='V'){
+      e.preventDefault();bv.click();
+    }else if(k==='r'||k==='R'){
+      e.preventDefault();$('#bRestart').click();
+    }else if(k==='?'||k==='/'){
+      e.preventDefault();toggleHelp();
+    }else if(k==='Escape'){
+      if(helpModal&&!helpModal.hidden){toggleHelp(false);return}
+      if(!chapPanel.hidden){setMenu(false);bc.focus()}
+    }else if(k>='0'&&k<='9'){
+      e.preventDefault();
+      var pct=parseInt(k,10)/10;
+      goTo(TOTAL*pct);
+      showOsd('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',(pct*100)+'% ('+fmt(t)+')');
+    }
+  });
+
+  document.addEventListener('visibilitychange',function(){prev=performance.now()});
+
+  var idleT=null,hudHover=false,hud=$('#hud');
+  function wake(){
+    player.classList.remove('idle');clearTimeout(idleT);
+    if(playing&&!hudHover)idleT=setTimeout(function(){if(playing&&!hudHover)player.classList.add('idle')},3000);
+  }
+  hud.addEventListener('pointerenter',function(){hudHover=true;wake()});
+  hud.addEventListener('pointerleave',function(){hudHover=false;wake()});
+  player.addEventListener('pointermove',wake);
+  $('#vwrap').addEventListener('click',function(){$('#bPlay').click()});
+
+  updateBtn();render();requestAnimationFrame(function(n){prev=n;frame(n)});
+})();
+</script>
+
+</body>
+</html>

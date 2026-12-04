@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado del API | UrbanBuild</title>
+    <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { hikred: '#c8102e', 'hikred-hover': '#a30d25', 'hikgray-900': '#171717' } } } };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/dark.css">
+  <script src="js/dark.js"></script>
+  <script src="js/devtools-protect.js"></script>
+  <link rel="stylesheet" href="css/hikvision.css">
+</head>
+<body class="min-h-screen bg-gray-100 text-gray-800 flex flex-col">
+    <nav class="bg-hikgray-900 border-b-4 border-hikred text-white">
+        <div class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
+            <div><a href="index.html" class="text-2xl font-bold">Urban<span class="text-hikred">Build</span></a><p class="text-xs text-gray-400 mt-1">Estado de servicios</p></div>
+            <a href="index.html" class="text-sm hover:text-red-300"><i class="fa-solid fa-arrow-left mr-2"></i>Volver al sitio</a>
+        </div>
+    </nav>
+    <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-10">
+        <section class="bg-white rounded-lg shadow border-t-4 border-hikred p-6 md:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div><h1 class="text-2xl font-extrabold uppercase">Conectividad del API</h1><p class="text-sm text-gray-500 mt-1">Lectura de salud pública; no muestra ni administra secretos.</p></div>
+                <button id="refresh-status" class="bg-hikred hover:bg-hikred-hover text-white rounded px-4 py-2 text-sm font-bold"><i class="fa-solid fa-rotate mr-2"></i>Actualizar</button>
+            </div>
+            <div id="status-banner" class="rounded border bg-gray-50 p-4 text-sm" aria-live="polite">Consultando el API…</div>
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div class="rounded border p-4"><dt class="text-xs uppercase font-bold text-gray-500">Base de datos</dt><dd id="database-status" class="mt-2 font-semibold">—</dd></div>
+                <div class="rounded border p-4"><dt class="text-xs uppercase font-bold text-gray-500">Almacén vectorial configurado</dt><dd id="vector-status" class="mt-2 font-semibold">—</dd></div>
+                <div class="rounded border p-4"><dt class="text-xs uppercase font-bold text-gray-500">Fuentes GIS configuradas</dt><dd id="gis-status" class="mt-2 font-semibold">—</dd></div>
+                <div class="rounded border p-4"><dt class="text-xs uppercase font-bold text-gray-500">Autenticación administrativa</dt><dd class="mt-2 font-semibold text-amber-700">No está implementada en este frontend</dd></div>
+            </dl>
+            <p class="text-xs text-gray-500 mt-6">“Configurado” indica que existe configuración en el backend; no confirma disponibilidad de cada proveedor, actualidad de los datos ni cantidad de documentos. Para verificar fuentes, realiza una consulta territorial y revisa la evidencia que devuelve.</p>
+            <div class="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
+                <a href="recomendaciones.html" class="text-hikred hover:underline">Consultar normativa/RAG</a>
+                <a href="estadisticas.html" class="text-hikred hover:underline">Analizar archivo</a>
+                <a href="toma-de-decisiones.html" class="text-hikred hover:underline">Solicitar análisis estratégico</a>
+            </div>
+        </section>
+    </main>
+    <footer class="bg-hikgray-900 text-gray-400 py-6 text-center text-xs border-t-4 border-hikred">UrbanBuild · Panel informativo de servicios</footer>
+    <script>
+        async function refreshStatus() {
+            const banner = document.getElementById('status-banner');
+            banner.textContent = 'Consultando el API…';
+            try {
+                const response = await fetch('/api/health', { cache: 'no-store' });
+                const data = await response.json();
+                if (!response.ok || data.status !== 'online') throw new Error(data.detail || 'Servicio sin conexión');
+                banner.textContent = 'API en línea';
+                banner.className = 'rounded border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800';
+                document.getElementById('database-status').textContent = data.backend ? `${data.backend} (${data.device || 'GPU'})` : (data.database || 'No reportada');
+                document.getElementById('vector-status').textContent = data.vector_store_configured ? 'Sí' : 'No';
+                document.getElementById('gis-status').textContent = data.gis_sources_configured ? 'Sí' : 'No';
+            } catch (error) {
+                banner.textContent = `No se pudo consultar el API: ${error.message || 'error de conexión'}`;
+                banner.className = 'rounded border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800';
+            }
+        }
+        document.getElementById('refresh-status').addEventListener('click', refreshStatus);
+        refreshStatus();
+    </script>
+  <script src="js/hik-extras.js" defer></script>
+</body>
+</html>

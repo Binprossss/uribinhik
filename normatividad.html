@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UrbanBuild: documentos normativos de Jalisco y consulta de zonificación, PPDU y coeficientes COS/CUS.">
+  <title>UrbanBuild | Normativa</title>
+  <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['"Open Sans"', 'sans-serif'] },
+        colors: {
+          hikred: { DEFAULT: '#D7150E', hover: '#B01009', light: '#FDECEA' },
+          hikgray: { 800: '#2d2d2d', 900: '#1a1a1a' }
+        }
+      } }
+    }
+  </script>
+  <link rel="stylesheet" href="css/dark.css">
+  <link rel="stylesheet" href="css/urbin-fx.css">
+  <script src="js/dark.js"></script>
+  <script src="js/devtools-protect.js"></script>
+  <link rel="stylesheet" href="css/hikvision.css">
+</head>
+<body class="bg-white text-gray-800 antialiased">
+
+  <nav class="bg-white shadow-md sticky top-0 z-50" aria-label="Principal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="text-3xl font-bold tracking-tighter">
+          <a href="index.html" class="hover:opacity-90" aria-label="UrbanBuild, ir al inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a>
+        </div>
+        <div class="hidden md:flex space-x-6 lg:space-x-8 items-center text-sm font-semibold">
+          <a href="index.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Inicio</a>
+          <a href="estadisticas.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Estadísticas</a>
+          <a href="normatividad.html" aria-current="page" class="text-hikred py-2 border-b-2 border-hikred">Normativa</a>
+          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Recomendaciones</a>
+          <a href="toma-de-decisiones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Toma de Decisiones</a>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button type="button" id="mobile-nav-btn" onclick="toggleMobileMenu()" class="md:hidden text-gray-700 hover:text-hikred transition" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
+            <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
+      <div class="px-4 py-3 flex flex-col space-y-1">
+        <a href="index.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Inicio</a>
+        <a href="estadisticas.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Estadísticas</a>
+        <a href="normatividad.html" aria-current="page" class="py-2 text-sm font-bold text-hikred">Normativa</a>
+        <a href="recomendaciones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Recomendaciones</a>
+        <a href="toma-de-decisiones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Toma de Decisiones</a>
+        <a href="biblioteca.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Biblioteca</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 text-center">
+        <h1 class="text-3xl font-bold text-gray-900 uppercase">2. Normativa y consulta del API</h1>
+        <div class="w-16 h-1 bg-hikred mx-auto mt-4 mb-4"></div>
+        <p class="text-gray-600">Descarga los documentos normativos de referencia y consulta el API sobre zonificación, usos de suelo y coeficientes.</p>
+        <p id="norm-health" class="mt-3 text-xs font-semibold text-gray-600" role="status">Comprobando configuración del servicio…</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        <a href="pdf/Codigo-Urbano.pdf" download="Codigo-Urbano.pdf" class="bg-white p-6 border border-gray-200 rounded-sm shadow-sm hover:shadow-md transition flex items-start space-x-4 group">
+          <div class="text-hikred text-3xl mt-1"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+          <div class="flex-1">
+            <h2 class="font-bold text-gray-900 text-base uppercase mb-1 group-hover:text-hikred transition">Código Urbano para el Estado de Jalisco</h2>
+            <p class="text-xs text-hikred font-mono mb-2">Ámbito Estatal</p>
+            <p class="text-xs text-gray-600 mb-3">Instrumento legal de referencia estatal.</p>
+            <span class="inline-flex items-center text-xs font-semibold text-hikred"><i class="fas fa-download mr-1" aria-hidden="true"></i>Descargar PDF</span>
+          </div>
+        </a>
+        <a href="pdf/Ley-Movilidad.pdf" download="Ley-Movilidad.pdf" class="bg-white p-6 border border-gray-200 rounded-sm shadow-sm hover:shadow-md transition flex items-start space-x-4 group">
+          <div class="text-hikred text-3xl mt-1"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+          <div class="flex-1">
+            <h2 class="font-bold text-gray-900 text-base uppercase mb-1 group-hover:text-hikred transition">Ley de Movilidad, Seguridad Vial y Transporte</h2>
+            <p class="text-xs text-hikred font-mono mb-2">Ámbito Estatal</p>
+            <p class="text-xs text-gray-600 mb-3">Instrumento legal de movilidad y seguridad vial.</p>
+            <span class="inline-flex items-center text-xs font-semibold text-hikred"><i class="fas fa-download mr-1" aria-hidden="true"></i>Descargar PDF</span>
+          </div>
+        </a>
+        <a href="pdf/Reglamento-Zonificacion.pdf" download="Reglamento-Zonificacion.pdf" class="bg-white p-6 border border-gray-200 rounded-sm shadow-sm hover:shadow-md transition flex items-start space-x-4 group">
+          <div class="text-hikred text-3xl mt-1"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+          <div class="flex-1">
+            <h2 class="font-bold text-gray-900 text-base uppercase mb-1 group-hover:text-hikred transition">Reglamento Estatal de Zonificación</h2>
+            <p class="text-xs text-hikred font-mono mb-2">Ámbito Estatal</p>
+            <p class="text-xs text-gray-600 mb-3">Instrumento de referencia para zonificación.</p>
+            <span class="inline-flex items-center text-xs font-semibold text-hikred"><i class="fas fa-download mr-1" aria-hidden="true"></i>Descargar PDF</span>
+          </div>
+        </a>
+        <a href="pdf/Ley-Inclusion.pdf" download="Ley-Inclusion.pdf" class="bg-white p-6 border border-gray-200 rounded-sm shadow-sm hover:shadow-md transition flex items-start space-x-4 group">
+          <div class="text-hikred text-3xl mt-1"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+          <div class="flex-1">
+            <h2 class="font-bold text-gray-900 text-base uppercase mb-1 group-hover:text-hikred transition">Ley para la Inclusión y Desarrollo Integral</h2>
+            <p class="text-xs text-hikred font-mono mb-2">Ámbito Estatal</p>
+            <p class="text-xs text-gray-600 mb-3">Instrumento estatal de inclusión.</p>
+            <span class="inline-flex items-center text-xs font-semibold text-hikred"><i class="fas fa-download mr-1" aria-hidden="true"></i>Descargar PDF</span>
+          </div>
+        </a>
+        <a href="pdf/Discapacitados.pdf" download="Discapacitados.pdf" class="bg-white p-6 border border-gray-200 rounded-sm shadow-sm hover:shadow-md transition flex items-start space-x-4 group md:col-span-2">
+          <div class="text-hikred text-3xl mt-1"><i class="fas fa-file-pdf" aria-hidden="true"></i></div>
+          <div class="flex-1">
+            <h2 class="font-bold text-gray-900 text-base uppercase mb-1 group-hover:text-hikred transition">Reglamento de Acceso a Espacios Públicos para Personas con Discapacidad</h2>
+            <p class="text-xs text-hikred font-mono mb-2">Municipio de Guadalajara</p>
+            <p class="text-xs text-gray-600 mb-3">Documento municipal de referencia.</p>
+            <span class="inline-flex items-center text-xs font-semibold text-hikred"><i class="fas fa-download mr-1" aria-hidden="true"></i>Descargar PDF</span>
+          </div>
+        </a>
+      </div>
+      <p class="text-center text-sm mb-10"><a href="biblioteca.html" class="font-semibold text-hikred hover:underline"><i class="fas fa-book-open mr-1" aria-hidden="true"></i>Buscar dentro del texto de los PDF en la Biblioteca de documentos</a></p>
+
+      <section class="max-w-4xl mx-auto bg-white p-6 md:p-8 border border-gray-200 rounded shadow-sm border-t-4 border-t-hikred" aria-labelledby="norm-titulo">
+        <div class="mb-5 rounded border border-gray-200 bg-gray-50 p-4">
+          <h2 id="norm-titulo" class="text-xs font-bold uppercase tracking-wide text-gray-700 mb-2"><i class="fas fa-map-marked-alt text-hikred mr-1" aria-hidden="true"></i> GIS y Planes Parciales (PPDU)</h2>
+          <p class="text-xs text-gray-600 mb-3">Ingresa latitud y longitud y elige una consulta. El API cruza las fuentes GIS configuradas con la normativa; los valores deben validarse en la fuente oficial.</p>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" data-preset="ppdu" class="norm-preset rounded border border-hikred px-3 py-1.5 text-xs font-bold text-hikred hover:bg-hikred hover:text-white transition">PPDU aplicable</button>
+            <button type="button" data-preset="zonificacion" class="norm-preset rounded border border-hikred px-3 py-1.5 text-xs font-bold text-hikred hover:bg-hikred hover:text-white transition">Zonificación y usos</button>
+            <button type="button" data-preset="coef" class="norm-preset rounded border border-hikred px-3 py-1.5 text-xs font-bold text-hikred hover:bg-hikred hover:text-white transition">COS / CUS</button>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs font-semibold">
+            <a href="https://visorurbano.guadalajara.gob.mx" target="_blank" rel="noopener noreferrer" class="text-hikred hover:underline"><i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i>Visor Urbano Guadalajara</a>
+            <a href="https://zoom.imeplan.mx" target="_blank" rel="noopener noreferrer" class="text-hikred hover:underline"><i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i>ZOOM Metropolitano (IMEPLAN)</a>
+          </div>
+        </div>
+        <form id="norm-form" class="space-y-4" novalidate>
+          <div>
+            <label for="norm-question" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Consulta normativa</label>
+            <textarea id="norm-question" rows="4" required maxlength="2000" class="w-full p-3 border border-gray-300 rounded text-sm focus:outline-none focus:border-hikred" placeholder="Pregunta con tus palabras. Ej. ¿Qué puedo construir en este terreno? Si pones latitud y longitud, reviso la zona."></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="norm-lat" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Latitud (opcional)</label>
+              <input id="norm-lat" type="number" step="any" min="-90" max="90" class="w-full p-3 border border-gray-300 rounded text-sm" placeholder="Ej. 20.6668" autocomplete="off">
+            </div>
+            <div>
+              <label for="norm-lon" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Longitud (opcional)</label>
+              <input id="norm-lon" type="number" step="any" min="-180" max="180" class="w-full p-3 border border-gray-300 rounded text-sm" placeholder="Ej. -103.3868" autocomplete="off">
+            </div>
+          </div>
+          <button type="submit" id="norm-submit" class="bg-hikred hover:bg-hikred-hover text-white font-bold px-6 py-3 rounded text-xs uppercase tracking-wider">Consultar</button>
+        </form>
+        <div id="norm-result" class="hidden mt-6 bg-gray-50 border border-gray-200 p-5 rounded-lg text-sm text-gray-800 whitespace-pre-wrap break-words" role="status" aria-live="polite"></div>
+      </section>
+
+      <p class="mt-6 text-xs text-gray-600 text-center">El estado “configurado” no confirma que un proveedor responda ni que un documento específico esté indexado. Revisa la evidencia devuelta en la respuesta y valida los artículos y valores en la fuente oficial vigente.</p>
+      <div class="mt-10 text-center"><a href="index.html" class="inline-flex items-center text-sm font-semibold text-hikred hover:underline"><i class="fas fa-arrow-left mr-2" aria-hidden="true"></i>Regresar a la página principal</a></div>
+    </div>
+  </main>
+
+  <footer class="bg-hikgray-800 text-gray-400 py-12 border-t-4 border-hikred">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs">
+      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobileMenu() {
+      var m = document.getElementById('mobile-nav-menu'), b = document.getElementById('mobile-nav-btn');
+      if (!m) return;
+      var oculto = m.classList.toggle('hidden');
+      if (b) b.setAttribute('aria-expanded', oculto ? 'false' : 'true');
+    }
+    function detalle(d) {
+      if (!d) return '';
+      if (typeof d === 'string') return d;
+      if (Array.isArray(d)) return d.map(function (x) { return x && x.msg ? x.msg : JSON.stringify(x); }).join('; ');
+      try { return JSON.stringify(d); } catch (e) { return String(d); }
+    }
+    function leerCoords(latId, lonId) {
+      var lat = document.getElementById(latId).value.trim(), lon = document.getElementById(lonId).value.trim();
+      if (lat === '' && lon === '') return { ok: true, none: true };
+      if (lat === '' || lon === '') return { ok: false, error: 'Completa latitud y longitud, o deja ambas vacías.' };
+      var a = Number(lat), o = Number(lon);
+      if (!isFinite(a) || !isFinite(o) || a < -90 || a > 90 || o < -180 || o > 180) {
+        return { ok: false, error: 'Coordenadas fuera de rango: latitud entre -90 y 90, longitud entre -180 y 180.' };
+      }
+      return { ok: true, lat: a, lon: o };
+    }
+
+    fetch('/api/health', { cache: 'no-store' }).then(async function (response) {
+      var data = await response.json();
+      if (!response.ok || data.status !== 'online') throw new Error('offline');
+      var dev = data.device ? ' (' + data.device.replace(' Laptop GPU', '') + ')' : '';
+      document.getElementById('norm-health').textContent = 'API en línea' + dev + ' · almacén vectorial ' + (data.vector_store_configured ? 'configurado' : 'sin configurar') + ' · GIS ' + (data.gis_sources_configured ? 'configurado' : 'sin configurar');
+    }).catch(function () { document.getElementById('norm-health').textContent = 'No se pudo comprobar el estado del API en este momento.'; });
+
+    var NORM_PRESETS = {
+      ppdu: '¿Qué plan de desarrollo urbano aplica en este punto y qué dice sobre mi terreno?',
+      zonificacion: '¿Qué zona tiene este terreno y qué usos se permiten?',
+      coef: '¿Cuánto puedo construir y qué altura puedo tener en este terreno?'
+    };
+    document.querySelectorAll('.norm-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('norm-question').value = NORM_PRESETS[btn.dataset.preset];
+        var c = leerCoords('norm-lat', 'norm-lon');
+        if (c.none) {
+          var out = document.getElementById('norm-result');
+          out.classList.remove('hidden');
+          out.textContent = 'Ingresa latitud y longitud para consultar GIS y PPDU en un punto concreto, o pulsa Consultar para una respuesta general.';
+          document.getElementById('norm-lat').focus();
+        } else {
+          document.getElementById('norm-form').requestSubmit();
+        }
+      });
+    });
+
+    document.getElementById('norm-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var output = document.getElementById('norm-result');
+      var button = document.getElementById('norm-submit');
+      var pregunta = document.getElementById('norm-question').value.trim();
+      output.classList.remove('hidden');
+      if (!pregunta) { output.textContent = 'Escribe tu consulta normativa.'; return; }
+      var c = leerCoords('norm-lat', 'norm-lon');
+      if (!c.ok) { output.textContent = c.error; return; }
+      var body = { pregunta: pregunta, usar_vector_store: true, memoria: UrbinMem.get() };
+      if (!c.none) { body.lat = c.lat; body.lon = c.lon; }
+      UrbinFX.think(output, 'Consultando el API');
+      button.disabled = true;
+      try {
+        var response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        var data = await response.json();
+        if (!response.ok) throw new Error(detalle(data.detail) || 'El API no pudo completar la consulta.');
+        UrbinMem.set(data.memoria);
+        var f = UrbinMem.fuentes(data);
+        UrbinFX.say(output, (data.respuesta_texto || 'El API respondió sin texto.') + (f ? '\n\n' + f : ''), {
+          onDone: function () {
+            UrbinMem.mostrarChips(output, data.sugerencias, function (texto) {
+              document.getElementById('norm-question').value = texto;
+              document.getElementById('norm-form').requestSubmit();
+            });
+          }
+        });
+      } catch (error) {
+        output.textContent = 'No se pudo consultar el API: ' + (error.message || 'servicio sin conexión');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+  <script src="js/urbin-fx.js"></script>
+  <script src="js/urbin-memoria.js"></script>
+  <script src="js/a11y-fixes.js" defer></script>
+  <script src="js/hik-extras.js" defer></script>
+</body>
+</html>

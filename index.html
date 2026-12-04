@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UrbanBuild: plataforma de inteligencia urbana y movilidad con análisis de aforos, normativa y recomendaciones para la Zona Metropolitana de Guadalajara.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://images.unsplash.com https://unpkg.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://geoserver2.imeplan.mx https://mapa.guadalajara.gob.mx:8443 https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.google.com https://khms0.google.com https://khms1.google.com https://*.googleapis.com; media-src 'self' blob:; connect-src 'self' blob: https://nominatim.openstreetmap.org https://overpass-api.de https://*.basemaps.cartocdn.com https://geoserver2.imeplan.mx https://mapa.guadalajara.gob.mx:8443 https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://*.google.com; object-src 'none'; base-uri 'self'; upgrade-insecure-requests;">
+  <title>UrbanBuild | Plataforma de Inteligencia Urbana y Movilidad</title>
+  <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Open Sans"', 'sans-serif'],
+          },
+          colors: {
+            hikred: {
+              DEFAULT: '#D7150E',
+              hover: '#B01009',
+              light: '#FDECEA'
+            },
+            hikgray: {
+              800: '#2d2d2d',
+              900: '#1a1a1a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/dark.css">
+  <link rel="stylesheet" href="css/urbin-fx.css">
+  <script src="js/dark.js"></script>
+  <script src="js/devtools-protect.js"></script>
+  <link rel="stylesheet" href="css/hikvision.css">
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+
+  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40" aria-label="Principal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="text-3xl font-bold tracking-tighter">
+          <a href="index.html" class="hover:opacity-90" aria-label="UrbanBuild, ir al inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a>
+        </div>
+
+        <div class="hidden md:flex space-x-6 lg:space-x-8 items-center">
+          <a href="index.html" aria-current="page" class="text-sm font-semibold text-hikred py-2 border-b-2 border-hikred">Inicio</a>
+          <a href="estadisticas.html" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2">Estadísticas</a>
+          <a href="normatividad.html" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2">Normativa</a>
+          <a href="recomendaciones.html" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2">Recomendaciones</a>
+          <a href="toma-de-decisiones.html" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2">Toma de Decisiones</a>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <a href="login.html" class="text-gray-600 hover:text-hikred transition focus:outline-none" title="Portal de Administración" aria-label="Portal de Administración">
+            <i class="fas fa-user-shield text-lg" aria-hidden="true"></i>
+          </a>
+          <button type="button" onclick="toggleSearchModal()" class="text-gray-600 hover:text-hikred transition focus:outline-none" title="Buscar" aria-label="Buscar">
+            <i class="fas fa-search text-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="flex-grow">
+
+    <section id="hero-section" role="region" tabindex="0" aria-live="off" aria-label="Carrusel de destacados. Pulsa Enter para ir a Arquitectura del Sistema"
+      class="hero-slide text-white py-24 lg:py-32 pb-32 lg:pb-40 relative overflow-hidden cursor-pointer group">
+      <div id="hero-bg" class="absolute inset-0" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 to-black/85" aria-hidden="true"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div id="hero-text" class="max-w-3xl min-h-[17rem] md:min-h-[20rem] transition-opacity duration-300">
+          <span id="hero-eyebrow" class="text-hikred font-bold text-xs uppercase tracking-widest block mb-3">Sistema de Movilidad Inteligente</span>
+          <h1 id="hero-title" class="text-4xl md:text-6xl font-extrabold uppercase tracking-tight mb-6 leading-tight">
+            Inteligencia Artificial para un Futuro Seguro
+          </h1>
+          <p id="hero-desc" class="text-gray-300 text-base md:text-lg mb-8 leading-relaxed">
+            De los datos a mejores ciudades. Analizamos datos de demostración de movilidad urbana para generar recomendaciones de intervención basadas en normativa vigente.
+          </p>
+          <span class="inline-flex items-center text-xs font-bold uppercase tracking-wider text-white/90 group-hover:text-white">
+            <span id="hero-cta">Explorar la arquitectura</span> <i class="fas fa-arrow-right ml-2 text-[10px] transition-transform group-hover:translate-x-1" aria-hidden="true"></i>
+          </span>
+        </div>
+      </div>
+
+      <div id="hero-dots" class="absolute bottom-8 left-0 right-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3">
+          <div id="hero-dot-buttons" class="flex items-center gap-3" role="group" aria-label="Seleccionar diapositiva"></div>
+          <button id="hero-carousel-toggle" type="button" class="hero-carousel-toggle" aria-label="Pausar carrusel" aria-pressed="false" title="Pausar carrusel">
+            <i class="fas fa-pause" aria-hidden="true"></i><span>Pausar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura" class="py-20 bg-gray-50 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12">
+        <h2 class="text-3xl font-extrabold text-black uppercase tracking-wider mb-2">Arquitectura del Sistema</h2>
+        <div class="w-12 h-1 bg-hikred mx-auto mb-4"></div>
+        <p class="text-gray-500 text-sm">Selecciona cualquier fase para acceder a su módulo dedicado.</p>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="card-architecture p-6 relative flex flex-col justify-between">
+            <div>
+              <div class="text-hikred text-2xl mb-4"><i class="fas fa-chart-bar" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-black uppercase mb-2">1. Estadísticas</h3>
+              <p class="text-xs text-gray-600 mb-6 leading-relaxed">Conteo de peatones y vehículos a partir de foto o video.</p>
+            </div>
+            <a href="estadisticas.html" class="text-hikred hover:text-hikred-hover font-bold text-xs uppercase tracking-wider inline-flex items-center">Ver Estadísticas <i class="fas fa-arrow-right ml-2 text-[10px]" aria-hidden="true"></i></a>
+          </div>
+          <div class="card-architecture p-6 relative flex flex-col justify-between">
+            <div>
+              <div class="text-hikred text-2xl mb-4"><i class="fas fa-book" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-black uppercase mb-2">2. Normativa</h3>
+              <p class="text-xs text-gray-600 mb-6 leading-relaxed">Cruce de datos con reglamentos y normativas municipales vigentes.</p>
+            </div>
+            <a href="normatividad.html" class="text-hikred hover:text-hikred-hover font-bold text-xs uppercase tracking-wider inline-flex items-center">Ver Documentos PDF <i class="fas fa-arrow-right ml-2 text-[10px]" aria-hidden="true"></i></a>
+          </div>
+          <div class="card-architecture p-6 relative flex flex-col justify-between">
+            <div>
+              <div class="text-hikred text-2xl mb-4"><i class="fas fa-lightbulb" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-black uppercase mb-2">3. Recomendaciones</h3>
+              <p class="text-xs text-gray-600 mb-6 leading-relaxed">Guía de intervención visual y estructural con fundamento normativo.</p>
+            </div>
+            <a href="recomendaciones.html" class="text-hikred hover:text-hikred-hover font-bold text-xs uppercase tracking-wider inline-flex items-center">Ver Reportes <i class="fas fa-arrow-right ml-2 text-[10px]" aria-hidden="true"></i></a>
+          </div>
+          <div class="card-architecture p-6 relative flex flex-col justify-between">
+            <div>
+              <div class="text-hikred text-2xl mb-4"><i class="fas fa-users-cog" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-black uppercase mb-2">4. Toma de Decisiones</h3>
+              <p class="text-xs text-gray-600 mb-6 leading-relaxed">Panel ejecutivo para priorización de proyectos y presupuesto.</p>
+            </div>
+            <a href="toma-de-decisiones.html" class="text-hikred hover:text-hikred-hover font-bold text-xs uppercase tracking-wider inline-flex items-center">Acceder al Panel <i class="fas fa-arrow-right ml-2 text-[10px]" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs space-y-3">
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold">
+        <a href="videourban.html" class="text-gray-300 hover:text-white flex items-center gap-1.5"><i class="fa-solid fa-play text-hikred" aria-hidden="true"></i> Video explicativo del proyecto</a>
+        <span class="text-gray-600">·</span>
+        <a href="biblioteca.html" class="text-gray-300 hover:text-white">Biblioteca PDF</a>
+        <span class="text-gray-600">·</span>
+        <a href="competencias.html" class="text-gray-300 hover:text-white">Competencias académicas</a>
+        <span class="text-gray-600">·</span>
+        <a href="panel-admin.html" class="text-gray-300 hover:text-white">Estado del API</a>
+      </div>
+      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara · EXPOLITEC 2026B.</p>
+    </div>
+  </footer>
+
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Búsqueda documental global" class="fixed inset-0 bg-black/60 z-50 hidden flex justify-center items-start pt-24 backdrop-blur-sm transition-all">
+    <div class="bg-white w-11/12 max-w-2xl rounded-lg shadow-2xl p-6 relative border-t-4 border-hikred">
+      <button type="button" onclick="toggleSearchModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition focus:outline-none" aria-label="Cerrar búsqueda"><i class="fas fa-times text-xl" aria-hidden="true"></i></button>
+      <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center"><i class="fas fa-search text-hikred mr-2" aria-hidden="true"></i> Búsqueda Documental Global (RAG)</h3>
+      <div class="flex border-2 border-gray-300 rounded overflow-hidden focus-within:border-hikred transition">
+        <input type="text" id="search-input" aria-label="Buscar en la base documental" class="w-full p-3 outline-none text-gray-700 text-sm" placeholder="Busca por concepto: COS, CUS, normativa, rampas, tráfico..." oninput="performSearch()" onkeypress="if(event.key==='Enter')performSearch()">
+        <button type="button" onclick="performSearch()" class="bg-hikred text-white px-6 font-bold hover:bg-hikred-hover transition text-sm uppercase">Buscar</button>
+      </div>
+      <div id="search-results" class="mt-6 hidden">
+        <p class="text-xs text-gray-500 uppercase tracking-widest font-bold mb-3">Resultados en la Base Documental</p>
+        <ul class="space-y-3 max-h-64 overflow-y-auto pr-1" id="search-results-list"></ul>
+      </div>
+    </div>
+  </div>
+
+
+  <div style="position: fixed; bottom: 24px; right: 24px; z-index: 9999;">
+    <button type="button" onclick="toggleOlmosModal()" class="btn-ia-flotante" aria-label="Abrir asistente URBIN IA" style="background-color: #ffffff; color: #000000; height: 56px; border-radius: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #d1d5db; display: flex; align-items: center; cursor: pointer; overflow: hidden; position: relative;">
+      <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative;">
+        <i class="bi bi-robot" aria-hidden="true" style="font-size: 24px; color: #D7150E;"></i>
+        <span aria-hidden="true" style="position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; background-color: #22c55e; border-radius: 50%; border: 2px solid #ffffff;"></span>
+      </div>
+      <span style="white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; padding-right: 16px; font-weight: 700;">URBIN IA</span>
+    </button>
+  </div>
+
+  <div id="olmosModalContainer" role="dialog" aria-modal="true" aria-label="Asistente URBIN IA y Visor Urbano" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[10000] hidden items-center justify-center p-2 md:p-3">
+    <div class="bg-white w-full max-w-[1400px] h-[96vh] rounded-2xl shadow-2xl border border-slate-700/50 flex flex-col overflow-hidden chat-modal-animation relative">
+      <div class="bg-[#0b1329] px-3 sm:px-5 py-3 flex flex-wrap justify-between items-center border-b border-slate-800 shrink-0 gap-2">
+        <div class="flex items-center space-x-3">
+          <div class="bg-gradient-to-tr from-red-600 to-rose-500 w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
+            <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm md:text-base font-extrabold tracking-wide text-white">URBIN · IA</h2>
+            </div>
+            <p class="text-[9px] md:text-[10px] text-slate-400 hidden sm:block">Ingeniería Vial, Normativa RAG Jalisco y Aforo de Medios en Vivo</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="coordsDisplay" class="text-[10.5px] font-mono bg-slate-800/90 px-3 py-1.5 rounded-lg text-cyan-400 border border-slate-700 flex items-center gap-1.5 shadow-inner">
+            <i class="fa-solid fa-location-dot text-red-400 text-xs" aria-hidden="true"></i>
+            <span id="coordsDisplayVal"><span id="coordsDisplayText">20.6766, -103.3472</span></span>
+          </div>
+          <button type="button" onclick="borrarChat()" class="bg-slate-800 hover:bg-red-600/80 text-slate-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition border border-slate-700 flex items-center gap-1 shadow-sm" title="Eliminar sesión" aria-label="Eliminar sesión">
+            <i class="fa-solid fa-trash-can text-xs text-red-400" aria-hidden="true"></i> <span class="hidden sm:inline">Eliminar sesión</span>
+          </button>
+          <button type="button" onclick="abrirModalExportarReporte()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition border border-slate-700 flex items-center gap-1 shadow-sm" title="Exportar Ficha Técnica Territorial" aria-label="Exportar ficha técnica territorial">
+            <i class="fa-solid fa-download text-xs text-blue-400" aria-hidden="true"></i> <span class="hidden sm:inline">Exportar</span>
+          </button>
+          <button type="button" onclick="toggleFullscreenModal()" class="text-slate-400 hover:text-white transition p-1.5 rounded-lg hover:bg-slate-800" title="Pantalla completa" aria-label="Pantalla completa">
+            <i class="fa-solid fa-expand text-sm" aria-hidden="true"></i>
+          </button>
+          <button type="button" onclick="toggleOlmosModal()" class="text-slate-400 hover:text-white transition p-1.5 rounded-lg hover:bg-slate-800 text-lg" title="Cerrar" aria-label="Cerrar asistente">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex md:hidden bg-slate-800 text-slate-300 border-b border-slate-700 shrink-0 text-xs font-semibold z-20" aria-label="Secciones del asistente">
+        <button type="button" id="tab-btn-chat" onclick="cambiarTabMobile('chat')" class="flex-1 py-2 text-center border-b-2 border-blue-500 text-white flex items-center justify-center gap-1"><i class="fa-solid fa-comments" aria-hidden="true"></i> <span>Chat</span></button>
+        <button type="button" id="tab-btn-gis" onclick="cambiarTabMobile('gis')" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-white flex items-center justify-center gap-1"><i class="fa-solid fa-map" aria-hidden="true"></i> <span>Mapa</span></button>
+        <button type="button" id="tab-btn-vision" onclick="cambiarTabMobile('vision')" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-white flex items-center justify-center gap-1"><i class="fa-solid fa-camera" aria-hidden="true"></i> <span>Aforo</span></button>
+        <button type="button" id="tab-btn-banco-mob" onclick="cambiarTabMobile('banco')" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-white flex items-center justify-center gap-1"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> <span>INEGI</span></button>
+      </nav>
+
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        <aside id="panel-tools" class="w-full md:w-[480px] lg:w-[530px] bg-white border-r border-slate-200 flex flex-col shrink-0 h-full overflow-y-auto custom-scrollbar p-2 md:p-2.5 space-y-2 shadow-lg hidden md:flex">
+
+          <div class="flex items-center justify-between gap-2 shrink-0 flex-wrap">
+            <div id="side-tabs" class="flex items-center gap-1">
+              <button type="button" onclick="cambiarSeccionPrincipal('gis')" id="side-tab-gis" class="side-tab-ico bg-white text-blue-600 shadow-xs" title="Mapa GIS" aria-label="Mapa GIS">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Mapa</span>
+              </button>
+              <button type="button" onclick="cambiarSeccionPrincipal('yolo')" id="side-tab-yolo" class="side-tab-ico" title="Archivos" aria-label="Archivos">
+                <i class="fa-solid fa-video" aria-hidden="true"></i><span>Archivos</span>
+              </button>
+              <button type="button" onclick="cambiarSeccionPrincipal('coscus')" id="side-tab-coscus" class="side-tab-ico" title="COS / CUS" aria-label="COS / CUS">
+                <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>COS / CUS</span>
+              </button>
+            </div>
+            <div id="gis-layer-switch">
+              <button type="button" onclick="cambiarCapaBase('calles')" id="btn-layer-calles" class="map-tool-btn active">Calles</button>
+              <button type="button" onclick="cambiarCapaBase('satelite')" id="btn-layer-satelite" class="map-tool-btn">Satélite</button>
+              <button type="button" onclick="toggleCapaZonificacion()" id="btn-layer-zonif" class="map-tool-btn active">Zonificación</button>
+            </div>
+          </div>
+
+          <div id="view-section-gis" class="flex flex-col space-y-3">
+
+            <div id="section-map" class="flex flex-col shrink-0">
+
+              <div id="mapContainerWrap" class="w-full h-[380px] sm:h-[440px] rounded-lg overflow-hidden relative shadow-inner border border-slate-300">
+                <div id="map"></div>
+
+                <div id="ub-maptools" class="ub-maptools" role="toolbar" aria-label="Herramientas del mapa">
+                  <button type="button" id="tool-btn-ab" class="ub-tool" onclick="activarHerramientaAB()" title="Medir distancia entre dos puntos (A-B)"><i class="fa-solid fa-ruler-horizontal ub-ico-ab" aria-hidden="true"></i><span>A-B</span></button>
+                  <button type="button" id="tool-btn-poly" class="ub-tool" onclick="activarHerramientaPoligono()" title="Dibujar polígono y medir área"><i class="fa-solid fa-draw-polygon ub-ico-poly" aria-hidden="true"></i><span>Polígono</span></button>
+                  <span class="ub-radio" role="group" aria-label="Radio de influencia">
+                    <span class="ub-radio-lbl">Radio:</span>
+                    <button type="button" class="ub-chip" data-radio="100" onclick="aplicarRadioBuffer(100)">100 m</button>
+                    <button type="button" class="ub-chip" data-radio="300" onclick="aplicarRadioBuffer(300)">300 m</button>
+                    <button type="button" class="ub-chip" data-radio="500" onclick="aplicarRadioBuffer(500)">500 m</button>
+                    <button type="button" class="ub-chip-x" onclick="eliminarRadio()" title="Quitar radio" aria-label="Quitar radio"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></button>
+                  </span>
+                  <button type="button" class="ub-tool ub-clear" onclick="ubLimpiarMapa()" title="Limpiar mediciones del mapa"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Limpiar</span></button>
+                </div>
+
+                <div id="map-delete-bar" class="map-delete-bar" role="group" aria-label="Eliminar elementos del mapa">
+                  <button type="button" id="btn-del-radio" class="map-del-btn hidden" onclick="eliminarRadio()" title="Eliminar radio" aria-label="Eliminar radio"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar radio</span></button>
+                  <button type="button" id="btn-del-poly" class="map-del-btn hidden" onclick="eliminarPoligono()" title="Eliminar polígono" aria-label="Eliminar polígono"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar polígono</span></button>
+                  <button type="button" id="btn-del-ab" class="map-del-btn hidden" onclick="eliminarAB()" title="Eliminar A-B" aria-label="Eliminar A-B"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar A-B</span></button>
+                </div>
+
+                <div id="map-measurement-hud" class="map-hud-badge hidden">
+                  <i id="hud-icon" class="fa-solid fa-ruler text-cyan-400" aria-hidden="true"></i>
+                  <span id="hud-text">Medición activa</span>
+                  <button type="button" onclick="copiarMedicionAlChat()" class="ml-1 bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 px-2 py-0.5 rounded text-[10px] font-bold">Consultar</button>
+                </div>
+
+                <div class="absolute bottom-1 right-2 z-[990] pointer-events-none text-[9.5px] font-bold text-slate-700/80 bg-white/70 px-1.5 py-0.5 rounded">
+                  Jalisco
+                </div>
+              </div>
+
+              <div id="ub-locbar" class="ub-locbar" aria-live="polite">
+                <span class="ub-loc-txt"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span id="ub-loc-text">Toca el mapa para elegir una ubicación</span></span>
+                <button type="button" id="ub-loc-btn" class="ub-loc-btn" onclick="ubConsultarUbicacion()" disabled><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Consultar</span></button>
+              </div>
+
+
+              <div class="mt-2">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">9 Municipios Metropolitanos ZMG:</span>
+                <div class="flex flex-wrap gap-1">
+                  <button type="button" onclick="centrarMunicipio('guadalajara')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Guadalajara</button>
+                  <button type="button" onclick="centrarMunicipio('zapopan')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Zapopan</button>
+                  <button type="button" onclick="centrarMunicipio('tlaquepaque')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Tlaquepaque</button>
+                  <button type="button" onclick="centrarMunicipio('tlajomulco')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Tlajomulco</button>
+                  <button type="button" onclick="centrarMunicipio('tonala')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Tonalá</button>
+                  <button type="button" onclick="centrarMunicipio('elsalto')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">El Salto</button>
+                  <button type="button" onclick="centrarMunicipio('juanacatlan')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Juanacatlán</button>
+                  <button type="button" onclick="centrarMunicipio('ixtlahuacan')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Ixtlahuacán</button>
+                  <button type="button" onclick="centrarMunicipio('zapotlanejo')" class="px-2 py-1 bg-white hover:bg-blue-50 border border-slate-200 rounded text-[10.5px] font-medium text-slate-700 transition">Zapotlanejo</button>
+                  <button type="button" id="banco-chip-btn" onclick="toggleBancoIndicadores()" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded text-[10.5px] font-semibold text-blue-700 transition inline-flex items-center gap-1" title="Banco de Indicadores INEGI CPV/DENUE" aria-label="Banco de Indicadores CPV/DENUE">
+                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Banco de Indicadores CPV/DENUE</span><i id="banco-chevron-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200" aria-hidden="true"></i>
+                    <span id="banco-badge-selected-count" class="hidden">0 seleccionados</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="section-banco-desplegable" class="banco-indicadores-container">
+              <div id="banco-body-desplegable" class="banco-body-content hidden">
+
+                <div class="banco-top-filters-grid">
+                  <div>
+                    <label for="banco-cobertura-sel" class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Cobertura geográfica:</label>
+                    <select id="banco-cobertura-sel" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 outline-none focus:border-blue-600" onchange="actualizarFiltrosBanco()">
+                      <option value="todas" selected>Todas las coberturas</option>
+                      <option value="nacional">Nacional (Estados Unidos Mexicanos)</option>
+                      <option value="estatal">Estatal (Jalisco)</option>
+                      <option value="zmg">Zona Metropolitana de Guadalajara (ZMG)</option>
+                      <option value="municipal">Municipal</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="banco-area-sel" class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Área geográfica:</label>
+                    <select id="banco-area-sel" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 outline-none focus:border-blue-600" onchange="actualizarFiltrosBanco()">
+                      <option value="todas_areas" selected>Todas las áreas</option>
+                      <option value="14039">Guadalajara (14039)</option>
+                      <option value="14120">Zapopan (14120)</option>
+                      <option value="14098">San Pedro Tlaquepaque (14098)</option>
+                      <option value="14097">Tlajomulco de Zúñiga (14097)</option>
+                      <option value="14101">Tonalá (14101)</option>
+                      <option value="14070">El Salto (14070)</option>
+                      <option value="14051">Juanacatlán (14051)</option>
+                      <option value="14044">Ixtlahuacán de los Membrillos (14044)</option>
+                      <option value="14124">Zapotlanejo (14124)</option>
+                    </select>
+                  </div>
+                </div>
+
+
+                <div class="banco-two-columns-box">
+                  <div class="banco-filter-panel">
+                    <div class="banco-filter-panel-title">
+                      <span>Tema</span>
+                      <i class="fa-solid fa-caret-up text-[10px]" aria-hidden="true"></i>
+                    </div>
+                    <div class="p-1.5 bg-white border-b border-slate-200">
+                      <div class="banco-search-field-sm">
+                        <input type="text" id="banco-tema-search" placeholder="Buscar..." aria-label="Buscar tema" oninput="filtrarTemasBanco(this.value)">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                      </div>
+                    </div>
+                    <div class="banco-filter-panel-body custom-scrollbar" id="banco-temas-list">
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="all" checked onchange="filtrarArbolBanco()"> <span class="font-bold">+ O Todos los temas</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="demografia" onchange="filtrarArbolBanco()"> <span>+ O Demografía y Sociedad</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="economia" onchange="filtrarArbolBanco()"> <span>+ O Economía y Sectores Productivos</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="geografia" onchange="filtrarArbolBanco()"> <span>+ O Geografía y Medio Ambiente</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="gobierno" onchange="filtrarArbolBanco()"> <span>+ O Gobierno, Seguridad y Justicia</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="genero" onchange="filtrarArbolBanco()"> <span>+ O Mujeres y Hombres en México Género</span></label>
+                    </div>
+                  </div>
+
+                  <div class="banco-filter-panel">
+                    <div class="banco-filter-panel-title">
+                      <span>Programa</span>
+                      <i class="fa-solid fa-caret-up text-[10px]" aria-hidden="true"></i>
+                    </div>
+                    <div class="banco-filter-panel-body custom-scrollbar" id="banco-programas-list">
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="all" checked onchange="filtrarArbolBanco()"> <span>O Todos los programas</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="censo" onchange="filtrarArbolBanco()"> <span>O INEGI Censo de Población y Vivienda 2020</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="denue" onchange="filtrarArbolBanco()"> <span>O INEGI Directorio Económico (DENUE) 2024</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="cuentas" onchange="filtrarArbolBanco()"> <span>O INEGI Sistema Cuentas Nacionales (SCNM)</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="imfbcf" onchange="filtrarArbolBanco()"> <span>O Indicador Formación Bruta Capital Fijo (IMBCF) 2018</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="imcp" onchange="filtrarArbolBanco()"> <span>O Indicador Mensual Consumo Privado (IMCP) 2018</span></label>
+                      <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="ensu" onchange="filtrarArbolBanco()"> <span>O Encuesta Seguridad Pública Urbana (ENSU) ZMG</span></label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="limpiarFiltrosBanco()" class="banco-btn-clean">Limpiar filtros</button>
+                  <button type="button" onclick="filtrarArbolBanco()" class="banco-btn-filter">Filtrar</button>
+                </div>
+
+                <div class="banco-search-row">
+                  <input type="text" id="banco-search-text" class="banco-search-input" placeholder="Búsqueda de indicadores..." aria-label="Buscar indicadores" oninput="filtrarArbolBanco()">
+                  <button type="button" onclick="limpiarTextoBusquedaBanco()" class="banco-search-btn-clean" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
+                  <button type="button" onclick="filtrarArbolBanco()" class="banco-search-btn-icon" title="Buscar" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                </div>
+
+                <div class="banco-search-options-row">
+                  <div class="flex items-center gap-3">
+                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="banco_word_match" value="all" checked onchange="filtrarArbolBanco()"> Todas las palabras</label>
+                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="banco_word_match" value="any" onchange="filtrarArbolBanco()"> Cualquier palabra</label>
+                    <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="banco_word_match" value="exact" onchange="filtrarArbolBanco()"> Frase completa</label>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label for="banco-order-select">Orden:</label>
+                    <select id="banco-order-select" class="p-1 border border-slate-300 rounded text-[10px] bg-white outline-none" onchange="ordenarArbolBanco(this.value)">
+                      <option value="proximity" selected>Por proximidad</option>
+                      <option value="name">Por nombre</option>
+                      <option value="code">Por clave oficial</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="banco-stats-bar">
+                  <button type="button" onclick="deseleccionarTodoBanco()" class="banco-link-deselect">Deseleccionar todo</button>
+                  <div class="flex items-center gap-1.5">
+                    <span id="banco-count-selected-badge" class="banco-badge-selected">0</span>
+                    <span class="text-slate-600">indicadores seleccionados de un total de</span>
+                    <span class="banco-badge-total">22</span>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5" id="banco-categories-tree">
+                  <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider py-0.5">Cobertura geográfica: Todas</div>
+
+                  <div class="banco-accordion-item" data-cat="demografia">
+                    <div class="banco-accordion-header" role="button" tabindex="0" onclick="toggleAcordeonBanco('acc-demografia')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                      <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-users text-blue-600" aria-hidden="true"></i> Demografía y Sociedad</span>
+                      <i id="chevron-acc-demografia" class="fa-solid fa-chevron-down text-xs transition-transform" aria-hidden="true"></i>
+                    </div>
+                    <div id="acc-demografia" class="banco-accordion-content">
+                      <label class="inegi-tree-leaf" for="b-dem-1">
+                        <input type="checkbox" id="b-dem-1" class="inegi-checkbox" value="POB_TOTAL" data-nombre="Población total en el entorno censal (AGEB)" onchange="onCheckboxInegiChange(this)">
+                        <span>Población total en el entorno censal (AGEB)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-2">
+                        <input type="checkbox" id="b-dem-2" class="inegi-checkbox" value="DENS_POB" data-nombre="Densidad poblacional bruta (hab/hectárea)" onchange="onCheckboxInegiChange(this)">
+                        <span>Densidad poblacional bruta (hab/hectárea)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-3">
+                        <input type="checkbox" id="b-dem-3" class="inegi-checkbox" value="POB_MASC_FEM" data-nombre="Relación hombres-mujeres (Índice de masculinidad)" onchange="onCheckboxInegiChange(this)">
+                        <span>Relación hombres-mujeres (Índice de masculinidad)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-4">
+                        <input type="checkbox" id="b-dem-4" class="inegi-checkbox" value="POB_0_14" data-nombre="Población infantil y juvenil (0 a 14 años)" onchange="onCheckboxInegiChange(this)">
+                        <span>Población infantil y juvenil (0 a 14 años)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-5">
+                        <input type="checkbox" id="b-dem-5" class="inegi-checkbox" value="POB_60_MAS" data-nombre="Población adulta mayor (60 años y más)" onchange="onCheckboxInegiChange(this)">
+                        <span>Población adulta mayor (60 años y más)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-6">
+                        <input type="checkbox" id="b-dem-6" class="inegi-checkbox" value="VIV_HABITADAS" data-nombre="Total de viviendas particulares habitadas" onchange="onCheckboxInegiChange(this)">
+                        <span>Total de viviendas particulares habitadas</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-dem-7">
+                        <input type="checkbox" id="b-dem-7" class="inegi-checkbox" value="VIV_SERVICIOS" data-nombre="Viviendas con red de agua entubada y drenaje sanitario" onchange="onCheckboxInegiChange(this)">
+                        <span>Viviendas con red de agua entubada y drenaje sanitario</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="banco-accordion-item" data-cat="economia">
+                    <div class="banco-accordion-header" role="button" tabindex="0" onclick="toggleAcordeonBanco('acc-economia')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                      <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-briefcase text-emerald-600" aria-hidden="true"></i> Economía y Sectores Productivos</span>
+                      <i id="chevron-acc-economia" class="fa-solid fa-chevron-down text-xs transition-transform" aria-hidden="true"></i>
+                    </div>
+                    <div id="acc-economia" class="banco-accordion-content hidden">
+                      <label class="inegi-tree-leaf" for="b-eco-1">
+                        <input type="checkbox" id="b-eco-1" class="inegi-checkbox" value="PEA_TOTAL" data-nombre="Población económicamente activa (PEA)" onchange="onCheckboxInegiChange(this)">
+                        <span>Población económicamente activa (PEA)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-eco-2">
+                        <input type="checkbox" id="b-eco-2" class="inegi-checkbox" value="DENUE_UNID" data-nombre="Total de unidades económicas registradas (DENUE)" onchange="onCheckboxInegiChange(this)">
+                        <span>Total de unidades económicas registradas (DENUE)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-eco-3">
+                        <input type="checkbox" id="b-eco-3" class="inegi-checkbox" value="DENUE_COMERCIO" data-nombre="Establecimientos de comercio al por menor y abasto" onchange="onCheckboxInegiChange(this)">
+                        <span>Establecimientos de comercio al por menor y abasto</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-eco-4">
+                        <input type="checkbox" id="b-eco-4" class="inegi-checkbox" value="DENUE_SERVICIOS" data-nombre="Unidades de servicios profesionales y financieros" onchange="onCheckboxInegiChange(this)">
+                        <span>Unidades de servicios profesionales y financieros</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-eco-5">
+                        <input type="checkbox" id="b-eco-5" class="inegi-checkbox" value="PERS_OCUPADO" data-nombre="Personal ocupado total en el sector productivo" onchange="onCheckboxInegiChange(this)">
+                        <span>Personal ocupado total en el sector productivo</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="banco-accordion-item" data-cat="geografia">
+                    <div class="banco-accordion-header" role="button" tabindex="0" onclick="toggleAcordeonBanco('acc-geografia')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                      <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-tree text-green-600" aria-hidden="true"></i> Geografía y Medio Ambiente</span>
+                      <i id="chevron-acc-geografia" class="fa-solid fa-chevron-down text-xs transition-transform" aria-hidden="true"></i>
+                    </div>
+                    <div id="acc-geografia" class="banco-accordion-content hidden">
+                      <label class="inegi-tree-leaf" for="b-geo-1">
+                        <input type="checkbox" id="b-geo-1" class="inegi-checkbox" value="AREAS_VERDES" data-nombre="Áreas verdes urbanas públicas por habitante (m²/hab)" onchange="onCheckboxInegiChange(this)">
+                        <span>Áreas verdes urbanas públicas por habitante (m²/hab)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-geo-2">
+                        <input type="checkbox" id="b-geo-2" class="inegi-checkbox" value="IMPERMEABILIDAD" data-nombre="Coeficiente de impermeabilidad superficial del suelo" onchange="onCheckboxInegiChange(this)">
+                        <span>Coeficiente de impermeabilidad superficial del suelo</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-geo-3">
+                        <input type="checkbox" id="b-geo-3" class="inegi-checkbox" value="VULN_INUNDACION" data-nombre="Vulnerabilidad territorial a escurrimientos pluviales" onchange="onCheckboxInegiChange(this)">
+                        <span>Vulnerabilidad territorial a escurrimientos pluviales</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-geo-4">
+                        <input type="checkbox" id="b-geo-4" class="inegi-checkbox" value="ISLAS_CALOR" data-nombre="Exposición urbana a temperatura superficial e islas de calor" onchange="onCheckboxInegiChange(this)">
+                        <span>Exposición urbana a temperatura superficial e islas de calor</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="banco-accordion-item" data-cat="gobierno">
+                    <div class="banco-accordion-header" role="button" tabindex="0" onclick="toggleAcordeonBanco('acc-gobierno')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                      <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-600" aria-hidden="true"></i> Gobierno, Seguridad y Justicia</span>
+                      <i id="chevron-acc-gobierno" class="fa-solid fa-chevron-down text-xs transition-transform" aria-hidden="true"></i>
+                    </div>
+                    <div id="acc-gobierno" class="banco-accordion-content hidden">
+                      <label class="inegi-tree-leaf" for="b-gob-1">
+                        <input type="checkbox" id="b-gob-1" class="inegi-checkbox" value="ENSU_PERCEPCION" data-nombre="Percepción de seguridad pública urbana (ENSU ZMG)" onchange="onCheckboxInegiChange(this)">
+                        <span>Percepción de seguridad pública urbana (ENSU ZMG)</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-gob-2">
+                        <input type="checkbox" id="b-gob-2" class="inegi-checkbox" value="ALUMBRADO_PUB" data-nombre="Cobertura de red de luminarias y alumbrado vial" onchange="onCheckboxInegiChange(this)">
+                        <span>Cobertura de red de luminarias y alumbrado vial</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-gob-3">
+                        <input type="checkbox" id="b-gob-3" class="inegi-checkbox" value="EQUIP_SEGURIDAD" data-nombre="Proximidad a módulos de policía y equipamiento cívico" onchange="onCheckboxInegiChange(this)">
+                        <span>Proximidad a módulos de policía y equipamiento cívico</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="banco-accordion-item" data-cat="genero">
+                    <div class="banco-accordion-header" role="button" tabindex="0" onclick="toggleAcordeonBanco('acc-genero')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                      <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-venus-mars text-purple-600" aria-hidden="true"></i> Mujeres y Hombres en México Género</span>
+                      <i id="chevron-acc-genero" class="fa-solid fa-chevron-down text-xs transition-transform" aria-hidden="true"></i>
+                    </div>
+                    <div id="acc-genero" class="banco-accordion-content hidden">
+                      <label class="inegi-tree-leaf" for="b-gen-1">
+                        <input type="checkbox" id="b-gen-1" class="inegi-checkbox" value="JEFATURA_FEM" data-nombre="Porcentaje de hogares con jefatura femenina" onchange="onCheckboxInegiChange(this)">
+                        <span>Porcentaje de hogares con jefatura femenina</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-gen-2">
+                        <input type="checkbox" id="b-gen-2" class="inegi-checkbox" value="PART_LABORAL_FEM" data-nombre="Tasa de participación laboral femenina urbana" onchange="onCheckboxInegiChange(this)">
+                        <span>Tasa de participación laboral femenina urbana</span>
+                      </label>
+                      <label class="inegi-tree-leaf" for="b-gen-3">
+                        <input type="checkbox" id="b-gen-3" class="inegi-checkbox" value="ESCOLARIDAD_FEM" data-nombre="Mujeres de 15 años y más con educación media superior o superior" onchange="onCheckboxInegiChange(this)">
+                        <span>Mujeres de 15 años y más con educación media superior o superior</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <span id="banco-coord-status" class="text-[10px] text-slate-500 font-medium">
+                    <i class="fa-solid fa-location-crosshairs text-blue-600" aria-hidden="true"></i> Ubicación seleccionada
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="limpiarSeleccionBanco()" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Limpiar</button>
+                    <button type="button" id="btn-analizar-zona-banco" onclick="enviarAnalisisZonaBanco()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                      <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> <span>Analizar Zona</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="section-upload" class="bg-slate-50 rounded-xl p-3 border border-slate-200 shadow-xs">
+              <h3 class="text-xs font-extrabold uppercase text-slate-700 tracking-wider mb-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-cloud-arrow-up text-rose-600" aria-hidden="true"></i> Subir Archivo Propio
+              </h3>
+              <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-lg p-3 text-center cursor-pointer hover:bg-slate-100 transition bg-white select-none">
+                <i class="fa-solid fa-image text-xl text-rose-500 mb-1" aria-hidden="true"></i>
+                <p class="text-xs text-slate-700 font-bold">Arrastra o selecciona imagen o video</p>
+                <p class="text-[10.5px] text-slate-400 mt-0.5">Imágenes, video, PDF o TXT (hasta 4 MB)</p>
+                <input type="file" id="file-input" aria-label="Subir archivo" class="hidden" accept="image/*,video/*,.pdf,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,.mp4,.mov,.avi,.mkv,.webm">
+              </div>
+              <div id="file-preview" class="hidden mt-2 p-2 bg-white border border-slate-200 rounded-lg items-center justify-between shadow-xs gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img id="file-thumb" class="w-10 h-10 rounded object-cover border border-slate-200 hidden shrink-0" alt="Vista previa">
+                  <div class="flex flex-col min-w-0">
+                    <span id="file-name" class="text-xs text-slate-700 truncate max-w-[170px] font-bold"></span>
+                    <span id="file-size" class="text-[10px] text-slate-400"></span>
+                  </div>
+                </div>
+                <button id="btn-remove-file" type="button" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition shrink-0" title="Quitar archivo" aria-label="Quitar archivo"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <div id="section-webcam" class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col space-y-2 shadow-xs">
+              <div class="flex justify-between items-center">
+                <h3 class="text-xs font-extrabold uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-camera text-rose-600" aria-hidden="true"></i> Aforo en vivo (cámara)
+                </h3>
+                <span id="camStatus" role="status" class="text-[10px] text-slate-500 font-bold uppercase bg-slate-200 px-2 py-0.5 rounded">Inactiva</span>
+              </div>
+              <div class="relative w-full h-64 bg-black rounded-lg overflow-hidden border border-slate-300 flex items-center justify-center">
+                <video id="webcamVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover hidden"></video>
+                <img id="liveFeedImg" class="absolute inset-0 w-full h-full object-contain hidden" alt="Transmisión en vivo con URBIN">
+                <p id="camPlaceholder" class="text-[10.5px] text-slate-400 text-center px-4 relative z-10">Pulsa activar para transmitir en vivo.</p>
+              </div>
+              <div class="flex space-x-2">
+                <button type="button" id="btnToggleCam" onclick="toggleCamara()" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-video" aria-hidden="true"></i> <span>Cámara Web</span>
+                </button>
+                <button type="button" onclick="resetCamara()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs px-3 py-2 rounded-lg transition" title="Reiniciar" aria-label="Reiniciar cámara">
+                  <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <div id="view-section-yolo" class="hidden flex-col space-y-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <h3 class="text-xs font-bold uppercase text-slate-700 mb-2"><i class="fa-solid fa-video text-rose-600 mr-1.5" aria-hidden="true"></i> Módulo de Análisis de Aforo URBIN</h3>
+              <p class="text-xs text-slate-600 mb-3">Conteo vehicular, peatonal y ciclista para aforos en cruceros viales de la ZMG.</p>
+              <div class="p-3 bg-white border border-slate-200 rounded-lg text-xs space-y-2">
+                <div class="flex justify-between items-center"><span class="text-slate-600">Modelo de detección:</span><span class="font-bold text-slate-800">Configurado en el servidor</span></div>
+                <div class="flex justify-between items-center"><span class="text-slate-600">Clases detectadas:</span><span class="font-bold text-slate-800">Automóvil, Autobús, Camión, Moto, Bicicleta, Peatón</span></div>
+                <div class="flex justify-between items-center"><span class="text-slate-600">Procesamiento:</span><span class="font-bold text-slate-800">En el servidor (depende de la red)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="view-section-coscus" class="hidden flex-col space-y-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 class="text-xs font-bold uppercase text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-calculator text-blue-600" aria-hidden="true"></i> Calculadora COS / CUS
+                </h3>
+                <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded">Código Urbano Jalisco</span>
+              </div>
+
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Coeficientes de referencia según el Código Urbano de Jalisco y Planes Parciales del Municipio de Guadalajara. Los valores iniciales son de ejemplo: captura los de tu predio y valídalos en la fuente oficial.
+              </p>
+
+              <div class="space-y-2 text-xs">
+                <div>
+                  <label for="calc-superficie" class="font-semibold text-slate-700 block mb-1">Superficie del Predio (m²):</label>
+                  <div class="flex gap-2">
+                    <input type="number" id="calc-superficie" value="350" step="any" min="1" class="flex-1 p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 font-mono font-bold" oninput="calcularCosCus()" autocomplete="off">
+                    <button type="button" onclick="cargarAreaPoligonoEnCalc()" class="bg-cyan-600 hover:bg-cyan-700 text-white text-[10.5px] px-2.5 py-1.5 rounded font-bold transition flex items-center gap-1" title="Cargar área del polígono dibujado en el mapa">
+                      <i class="fa-solid fa-draw-polygon" aria-hidden="true"></i> <span>Del mapa</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="calc-cos" class="font-semibold text-slate-700 block mb-1">COS Permitido:</label>
+                    <input type="number" id="calc-cos" value="0.70" step="0.05" min="0.1" max="1" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 font-mono" oninput="calcularCosCus()" autocomplete="off">
+                  </div>
+                  <div>
+                    <label for="calc-cus" class="font-semibold text-slate-700 block mb-1">CUS Permitido:</label>
+                    <input type="number" id="calc-cus" value="2.10" step="0.1" min="0.1" max="10" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 font-mono" oninput="calcularCosCus()" autocomplete="off">
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="calc-niveles" class="font-semibold text-slate-700 block mb-1">Niveles Máx.:</label>
+                    <input type="number" id="calc-niveles" value="4" min="1" max="50" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800 font-mono" oninput="calcularCosCus()" autocomplete="off">
+                  </div>
+                  <div>
+                    <label for="calc-giro" class="font-semibold text-slate-700 block mb-1">Giro Destino:</label>
+                    <select id="calc-giro" class="w-full p-1.5 border border-slate-300 rounded text-xs bg-white text-slate-800" onchange="calcularCosCus()">
+                      <option value="habitacional">Habitacional (H)</option>
+                      <option value="mixto" selected>Mixto Central (MC)</option>
+                      <option value="comercio">Comercio / Servicios (CS)</option>
+                      <option value="industrial">Industria (I)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-xs space-y-1.5" role="status" aria-live="polite">
+                <div class="flex justify-between items-center text-slate-700">
+                  <span>Área Máx. de Desplante (Huella):</span>
+                  <strong id="res-desplante" class="text-blue-900 font-bold">245.00 m²</strong>
+                </div>
+                <div class="flex justify-between items-center text-slate-700">
+                  <span>Superficie Máx. Construible:</span>
+                  <strong id="res-construible" class="text-blue-900 font-bold">735.00 m²</strong>
+                </div>
+                <div class="flex justify-between items-center text-slate-700">
+                  <span>Área Libre / Permeable mín.:</span>
+                  <strong id="res-area-libre" class="text-emerald-700 font-bold">105.00 m²</strong>
+                </div>
+                <div class="flex justify-between items-center text-slate-700 border-t border-blue-200 pt-1">
+                  <span>Cajones de estacionamiento req.:</span>
+                  <strong id="res-cajones" class="text-slate-900 font-bold">4 cajones</strong>
+                </div>
+              </div>
+
+              <button type="button" onclick="enviarCalculoAlChat()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-xs transition shadow-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i> <span>Incorporar al Dictamen del Asistente</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <section id="panel-chat" aria-label="Chat con URBIN" class="flex-1 flex flex-col bg-slate-100 h-full overflow-hidden">
+          <div id="chat-history" role="log" aria-live="polite" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 custom-scrollbar">
+
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white shrink-0 shadow text-sm">
+                <i class="fa-solid fa-robot" aria-hidden="true"></i>
+              </div>
+              <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-xs border border-slate-200 max-w-[92%] text-xs md:text-sm leading-relaxed">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xs font-bold text-slate-800">URBIN</span>
+                </div>
+                <p class="text-slate-800 mb-2">
+                  Bienvenido al Asistente de Inteligencia Urbana <strong class="text-red-600">URBIN</strong>. El sistema está <strong class="text-red-600">restringido y especializado exclusivamente en la Zona Metropolitana de Guadalajara (ZMG)</strong>: Guadalajara, Zapopan, San Pedro Tlaquepaque, Tlajomulco de Zúñiga, Tonalá, El Salto, Ixtlahuacán de los Membrillos, Juanacatlán y Zapotlanejo.
+                </p>
+                <p class="text-slate-600 text-xs">
+                  Selecciona un predio en el mapa de Jalisco para análisis territorial con cruce de zonificación, solicita dictámenes normativos (Código Urbano de Jalisco / POTmet), activa tu cámara para aforo o usa los botones de consulta rápida.
+                </p>
+
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
+                  <button type="button" onclick="ejecutarConsultaRapida('dictamen')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold transition">Dictamen Territorial</button>
+                  <button type="button" onclick="ejecutarConsultaRapida('zonificacion')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold transition">Zonificación PPDU</button>
+                  <button type="button" onclick="ejecutarConsultaRapida('coscus')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold transition">COS / CUS</button>
+                  <button type="button" onclick="ejecutarConsultaRapida('riesgos')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold transition">Atlas de Riesgo</button>
+                  <button type="button" onclick="ejecutarConsultaRapida('sare')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-semibold transition">Giros Comerciales SARE</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-white border-t border-slate-200 shrink-0 z-20 relative">
+            <div id="loading-indicator" role="status" class="hidden absolute -top-11 left-2 text-[11px] font-semibold text-slate-600 flex items-center gap-3 bg-white/95 px-4 py-1.5 rounded-full shadow border border-slate-200">
+              <span class="ub-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="loading-text" class="ub-think-txt">Procesando solicitud territorial...</span>
+            </div>
+            <form id="chat-form" class="relative flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-300 p-1.5 focus-within:bg-white transition-all shadow-xs">
+              <input id="chat-input" type="text" aria-label="Mensaje para el asistente" class="w-full bg-transparent outline-none px-3 text-slate-900 text-xs sm:text-sm placeholder:text-slate-400" placeholder="Escribe tu consulta urbana o pide dictamen del predio...">
+              <button type="button" onclick="toggleVozDictado()" class="text-slate-400 hover:text-slate-600 p-2 text-sm" title="Dictado por voz" aria-label="Dictado por voz">
+                <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+              </button>
+              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white rounded-lg w-9 h-9 flex items-center justify-center shrink-0 transition shadow" aria-label="Enviar mensaje">
+                <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-export-dictamen" role="dialog" aria-modal="true" aria-label="Ficha técnica y dictamen territorial" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[10010] hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-[#0b1329] text-white flex justify-between items-center border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-invoice text-red-500 text-lg" aria-hidden="true"></i>
+          <h3 class="font-bold text-sm">Ficha Técnica y Dictamen Territorial Guadalajara / ZMG</h3>
+        </div>
+        <button type="button" onclick="cerrarModalExportarReporte()" class="text-slate-400 hover:text-white p-1 text-lg" aria-label="Cerrar ficha"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-800" id="reporte-printable-content">
+        <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+          <div>
+            <h4 class="font-bold text-sm text-slate-900">DICTAMEN TÉCNICO URBANÍSTICO SIMULADO</h4>
+            <p class="text-slate-500 text-[11px]">Plataforma URBIN / Visor Urbano Guadalajara. Documento de demostración sin validez oficial.</p>
+          </div>
+          <div class="text-right text-[11px] text-slate-500">
+            <div class="whitespace-nowrap">Fecha: <span id="rep-fecha">2026-10-14</span> <span id="rep-hora" class="text-slate-400 whitespace-nowrap"></span></div>
+            <div id="rep-seccion-wrap" class="hidden">Sección de la página: <strong class="text-slate-800" id="rep-seccion">Inicio</strong></div>
+            <div>Folio: <strong class="text-slate-800" id="rep-folio">URB-ZMG-2026-089</strong></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div><span class="text-slate-500">Ubicación / Coordenadas:</span> <strong id="rep-coords" class="block font-mono text-slate-800">20.6766, -103.3472</strong></div>
+          <div><span class="text-slate-500">Superficie del Predio:</span> <strong id="rep-superficie" class="block text-slate-800">350.00 m²</strong></div>
+          <div><span class="text-slate-500">Zonificación Primaria:</span> <strong id="rep-zonif" class="block text-blue-700">MC-3 (Mixto Central)</strong></div>
+          <div><span class="text-slate-500">Instrumento Normativo:</span> <strong id="rep-ppdu" class="block text-slate-800">Plan Parcial Guadalajara</strong></div>
+          <div><span class="text-slate-500">Giro de Uso:</span> <strong id="rep-giro" class="block text-slate-800">Mixto</strong></div>
+          <div><span class="text-slate-500">Niveles Considerados:</span> <strong id="rep-niveles" class="block text-slate-800">4</strong></div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-[11px] font-bold text-slate-700">
+              <tr>
+                <th class="p-2 border-b border-slate-200">Parámetro</th>
+                <th class="p-2 border-b border-slate-200">Norma Aplicable</th>
+                <th class="p-2 border-b border-slate-200">Cálculo Resultante</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-2 font-medium">COS (Coeficiente Ocupación Suelo)</td><td class="p-2" id="rep-cos-norma">0.70 máx.</td><td class="p-2 font-bold text-blue-700" id="rep-desplante-val">245.00 m² desplante</td></tr>
+              <tr><td class="p-2 font-medium">CUS (Coeficiente Utilización Suelo)</td><td class="p-2" id="rep-cus-norma">2.10 máx.</td><td class="p-2 font-bold text-blue-700" id="rep-construible-val">735.00 m² total</td></tr>
+              <tr><td class="p-2 font-medium">Área Libre y Permeable mín.</td><td class="p-2">30% (1 - COS)</td><td class="p-2 font-bold text-emerald-700" id="rep-area-libre-val">105.00 m²</td></tr>
+              <tr><td class="p-2 font-medium">Restricción Frontal (Servidumbre)</td><td class="p-2">3.00 metros lineales</td><td class="p-2">Obligatoria</td></tr>
+              <tr><td class="p-2 font-medium">Cajones de Estacionamiento</td><td class="p-2">1 cajón c/ 100 m² cons.</td><td class="p-2 font-bold" id="rep-cajones-val">4 cajones</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h5 class="font-bold text-slate-800 mb-1">Indicadores Censales y Demográficos Vinculados:</h5>
+          <div id="rep-indicadores-list" class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-700 space-y-1">
+            Ningún indicador adicional seleccionado.
+          </div>
+        </div>
+
+        <p class="pt-3 border-t border-slate-200 text-[10px] leading-snug text-slate-400">Resultado orientativo calculado con los datos capturados en el visor (coordenadas, superficie, COS, CUS y niveles). No sustituye el dictamen de usos y destinos ni la validación de la autoridad municipal competente.</p>
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="cerrarModalExportarReporte()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-xs transition">Cerrar</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-print" aria-hidden="true"></i> <span>Imprimir / Guardar PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="yolo-modal" role="dialog" aria-modal="true" aria-label="Análisis de aforo visual" class="fixed inset-0 bg-slate-900/80 hidden z-[10005] flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-3 md:p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <h3 class="font-bold text-slate-800 text-xs sm:text-sm"><i class="fa-solid fa-eye text-blue-600 mr-1.5" aria-hidden="true"></i> Análisis de Aforo Visual</h3>
+        <button type="button" onclick="cerrarYoloModal()" class="text-slate-500 hover:text-slate-800 p-1 text-lg" aria-label="Cerrar análisis"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="p-4 md:p-6 overflow-y-auto flex-1 flex flex-col gap-4 bg-slate-900 custom-scrollbar">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="modalMediaContainer" class="bg-black rounded-xl overflow-hidden shadow-inner flex items-center justify-center min-h-[300px] max-h-[60vh] w-full"></div>
+          <div class="flex flex-col gap-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Desglose de Elementos Detectados</h4>
+            <div id="yolo-counts" class="space-y-1.5 overflow-y-auto max-h-72 pr-1 custom-scrollbar"></div>
+            <div class="mt-3">
+              <button type="button" onclick="descargarExcelDirecto()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Descargar Excel (.xlsx)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.js"></script>
+
+  <script src="js/urbin-fx.js"></script>
+  <script src="js/urbin-memoria.js"></script>
+  <script src="js/detector-web.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/hik-map.js"></script>
+  <script src="js/a11y-fixes.js" defer></script>
+  <script src="js/qr-competencias.js" defer></script>
+  <script src="js/hik-extras.js" defer></script>
+</body>
+</html>

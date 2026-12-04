@@ -1,0 +1,17 @@
+# Instalar con:  pip install -r requirements.txt
+# El motor NO usa PyTorch ni Ultralytics: la detección corre con ONNX Runtime.
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+pillow
+matplotlib
+openpyxl
+opencv-python-headless
+pypdf
+
+# Inferencia: instala SOLO UNO de estos paquetes (si tenias otro, desinstalalo antes).
+#   Windows con cualquier GPU (usado para la RTX 5050, sin instalar CUDA):  onnxruntime-directml
+#   Solo CPU / Linux / Mac:                                                       onnxruntime
+onnxruntime-directml; sys_platform == "win32"
+onnxruntime; sys_platform != "win32"

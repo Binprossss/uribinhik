@@ -1,0 +1,27 @@
+{
+  "name": "urbanbuild-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test",
+    "dev": "node server.js",
+    "start": "node server.js",
+    "ai:cuda": "python cuda_ai_service.py",
+    "build": "(node build-rag-index.js || echo rag-index-omitido) && node build.js",
+    "build:rag": "node build-rag-index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pdf-parse": "1.1.1",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "terser": "^5.31.0",
+    "clean-css": "^5.3.3",
+    "html-minifier-terser": "^7.2.0",
+    "javascript-obfuscator": "^4.1.0"
+  }
+}

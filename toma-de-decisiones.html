@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UrbanBuild: solicita un análisis estratégico al API con la evidencia normativa disponible.">
+  <title>UrbanBuild | Toma de Decisiones y Panel Ejecutivo</title>
+  <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['"Open Sans"', 'sans-serif'] },
+        colors: {
+          hikred: { DEFAULT: '#D7150E', hover: '#B01009', light: '#FDECEA' },
+          hikgray: { 800: '#2d2d2d', 900: '#1a1a1a' }
+        }
+      } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Open Sans', sans-serif; }
+    .card-architecture { background:#fff; border:1px solid #e5e7eb; border-radius:6px; transition:all .2s ease; }
+    .card-architecture:hover { box-shadow:0 10px 25px -5px rgba(0,0,0,.1); transform:translateY(-2px); }
+  </style>
+  <link rel="stylesheet" href="css/dark.css">
+  <link rel="stylesheet" href="css/urbin-fx.css">
+  <script src="js/dark.js"></script>
+  <script src="js/devtools-protect.js"></script>
+  <link rel="stylesheet" href="css/hikvision.css">
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased min-h-screen flex flex-col">
+
+  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" aria-label="Principal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="text-3xl font-bold tracking-tighter">
+          <a href="index.html" class="hover:opacity-90" aria-label="UrbanBuild, ir al inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a>
+        </div>
+        <div class="hidden md:flex space-x-6 lg:space-x-8 items-center text-sm font-semibold">
+          <a href="index.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Inicio</a>
+          <a href="estadisticas.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Estadísticas</a>
+          <a href="normatividad.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Normativa</a>
+          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Recomendaciones</a>
+          <a href="toma-de-decisiones.html" aria-current="page" class="text-hikred py-2 border-b-2 border-hikred">Toma de Decisiones</a>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="hidden sm:inline text-xs font-bold bg-hikred text-white px-3 py-1 rounded-full uppercase tracking-wider">Panel Ejecutivo</span>
+          <button type="button" id="mobile-nav-btn" onclick="toggleMobileMenu()" class="md:hidden text-gray-700 hover:text-hikred transition" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
+            <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
+      <div class="px-4 py-3 flex flex-col space-y-1">
+        <a href="index.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Inicio</a>
+        <a href="estadisticas.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Estadísticas</a>
+        <a href="normatividad.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Normativa</a>
+        <a href="recomendaciones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Recomendaciones</a>
+        <a href="toma-de-decisiones.html" aria-current="page" class="py-2 text-sm font-bold text-hikred">Toma de Decisiones</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="flex-grow py-12">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div class="bg-white border-l-4 border-hikred p-8 shadow-sm rounded-r-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+          <div class="flex items-center space-x-3 mb-2">
+            <span class="w-8 h-8 rounded-full bg-hikred text-white flex items-center justify-center font-bold text-sm"><i class="fas fa-users-cog" aria-hidden="true"></i></span>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-black uppercase tracking-tight">4. Toma de Decisiones y Panel Ejecutivo</h1>
+          </div>
+          <p class="text-gray-600 text-sm max-w-2xl">
+            Solicita un análisis estratégico al API. Este sitio no tiene conexión a un sistema oficial de presupuesto ni autoriza obras.
+          </p>
+        </div>
+        <div class="bg-hikred-light border border-hikred/20 p-4 rounded-lg text-right">
+          <span class="text-[10px] font-bold text-hikred uppercase tracking-widest block">Presupuesto</span>
+          <span class="text-xs font-semibold text-gray-800">Sin datos conectados</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 border-t-4 border-t-blue-500">
+          <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Proyectos en Cola</h2>
+          <span class="text-2xl font-bold text-gray-900">—</span>
+          <span class="text-xs text-blue-700 font-semibold block mt-1">Sin fuente de proyectos conectada</span>
+        </div>
+        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 border-t-4 border-t-green-500">
+          <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Obras Autorizadas</h2>
+          <span class="text-2xl font-bold text-gray-900">—</span>
+          <span class="text-xs text-green-700 font-semibold block mt-1">Sin fuente de autorizaciones conectada</span>
+        </div>
+        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 border-t-4 border-t-purple-500">
+          <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Cumplimiento Normativo</h2>
+          <span class="text-2xl font-bold text-gray-900">—</span>
+          <span class="text-xs text-purple-700 font-semibold block mt-1">Se evalúa por consulta al API</span>
+        </div>
+        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 border-t-4 border-t-hikred">
+          <h2 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Impacto Peatonal Estimado</h2>
+          <span class="text-2xl font-bold text-gray-900">—</span>
+          <span class="text-xs text-hikred font-semibold block mt-1">Sin estudio de impacto conectado</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+      <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+        <h2 class="text-lg font-bold text-gray-900 uppercase mb-2">Análisis para toma de decisiones</h2>
+        <p class="text-sm text-gray-600 mb-5">Pide al API un análisis con la evidencia disponible. La respuesta es asesoría y no registra presupuestos ni autoriza proyectos.</p>
+        <form id="decision-form" class="space-y-4" novalidate>
+          <div>
+            <label for="decision-question" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Pregunta o problema a evaluar</label>
+            <textarea id="decision-question" rows="4" required maxlength="2000" class="w-full border border-gray-300 rounded p-3 text-sm focus:outline-none focus:border-hikred" placeholder="Describe el problema, ubicación o alternativas que deseas evaluar"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="decision-lat" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Latitud (opcional)</label>
+              <input id="decision-lat" type="number" step="any" min="-90" max="90" class="w-full border border-gray-300 rounded p-3 text-sm" placeholder="Ej. 20.6668" autocomplete="off">
+            </div>
+            <div>
+              <label for="decision-lon" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Longitud (opcional)</label>
+              <input id="decision-lon" type="number" step="any" min="-180" max="180" class="w-full border border-gray-300 rounded p-3 text-sm" placeholder="Ej. -103.3868" autocomplete="off">
+            </div>
+          </div>
+          <button type="submit" id="decision-submit" class="bg-hikred hover:bg-hikred-hover text-white px-5 py-3 rounded text-xs font-bold uppercase">Consultar API</button>
+        </form>
+        <div id="decision-result" class="hidden mt-5 whitespace-pre-wrap break-words rounded border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs">
+      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMobileMenu() {
+      var m = document.getElementById('mobile-nav-menu'), b = document.getElementById('mobile-nav-btn');
+      if (!m) return;
+      var oculto = m.classList.toggle('hidden');
+      if (b) b.setAttribute('aria-expanded', oculto ? 'false' : 'true');
+    }
+    function detalle(d) {
+      if (!d) return '';
+      if (typeof d === 'string') return d;
+      if (Array.isArray(d)) return d.map(function (x) { return x && x.msg ? x.msg : JSON.stringify(x); }).join('; ');
+      try { return JSON.stringify(d); } catch (e) { return String(d); }
+    }
+    function leerCoords(latId, lonId) {
+      var lat = document.getElementById(latId).value.trim(), lon = document.getElementById(lonId).value.trim();
+      if (lat === '' && lon === '') return { ok: true, none: true };
+      if (lat === '' || lon === '') return { ok: false, error: 'Completa latitud y longitud, o deja ambas vacías.' };
+      var a = Number(lat), o = Number(lon);
+      if (!isFinite(a) || !isFinite(o) || a < -90 || a > 90 || o < -180 || o > 180) {
+        return { ok: false, error: 'Coordenadas fuera de rango: latitud entre -90 y 90, longitud entre -180 y 180.' };
+      }
+      return { ok: true, lat: a, lon: o };
+    }
+
+    document.getElementById('decision-form').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var output = document.getElementById('decision-result');
+      var button = document.getElementById('decision-submit');
+      var pregunta = document.getElementById('decision-question').value.trim();
+      output.classList.remove('hidden');
+      if (!pregunta) { output.textContent = 'Escribe la pregunta o el problema que deseas evaluar.'; return; }
+      var c = leerCoords('decision-lat', 'decision-lon');
+      if (!c.ok) { output.textContent = c.error; return; }
+      var body = { pregunta: pregunta, usar_vector_store: true, memoria: UrbinMem.get() };
+      if (!c.none) { body.lat = c.lat; body.lon = c.lon; }
+      UrbinFX.think(output, 'Consultando el API');
+      button.disabled = true;
+      try {
+        var response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        var data = await response.json();
+        if (!response.ok) throw new Error(detalle(data.detail) || 'El API no pudo completar el análisis.');
+        UrbinMem.set(data.memoria);
+        var f = UrbinMem.fuentes(data);
+        UrbinFX.say(output, (data.respuesta_texto || 'El API respondió sin texto.') + (f ? '\n\n' + f : '') +
+          '\n\nLa decisión final corresponde a la autoridad competente.', {
+          onDone: function () {
+            UrbinMem.mostrarChips(output, data.sugerencias, function (texto) {
+              document.getElementById('decision-question').value = texto;
+              document.getElementById('decision-form').requestSubmit();
+            });
+          }
+        });
+      } catch (error) {
+        output.textContent = 'No se pudo consultar el API: ' + (error.message || 'servicio sin conexión');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+  <script src="js/urbin-fx.js"></script>
+  <script src="js/urbin-memoria.js"></script>
+  <script src="js/a11y-fixes.js" defer></script>
+  <script src="js/rag-engine.js" defer></script>
+  <script src="js/urban-evidencia.js" defer></script>
+  <script src="js/hik-extras.js" defer></script>
+</body>
+</html>
