@@ -17,6 +17,10 @@ const handlers = {
 
 const root = __dirname;
 const port = Number(process.env.PORT || 3000);
+// Rendimiento: /api/health se sondea con frecuencia (reconexión automática del
+// frontend), así que se cachea brevemente para no golpear el motor CUDA en cada consulta.
+const SALUD_TTL_MS = 5000;
+let saludCache = { at: 0, data: null };
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -67,17 +71,24 @@ const server = http.createServer(async (req, res) => {
     pathname = pathname.slice(0, -1);
   }
   if (req.method === 'GET' && pathname === '/api/health') {
+    const ahora = Date.now();
+    if (saludCache.data && ahora - saludCache.at < SALUD_TTL_MS) {
+      return sendJson(res, 200, saludCache.data);
+    }
     const gpu = await probeCudaHealth();
     if (gpu && gpu.status === 'online') {
       let chunks = 0;
       try { chunks = cargarCorpus().chunks.length; } catch (_) {}
-      return sendJson(res, 200, {
+      const payload = {
         ...gpu,
         backend: 'UrbanBuild (CUDA Local + Node)',
         vector_store_configured: chunks > 0,
         indexed_chunks: chunks,
-      });
+      };
+      saludCache = { at: ahora, data: payload };
+      return sendJson(res, 200, payload);
     }
+    saludCache = { at: 0, data: null }; // motor caído: no cachear el fallo
   }
   if (req.method === 'POST' && pathname === '/api/live_frame') {
     try {
@@ -139,8 +150,18 @@ const server = http.createServer(async (req, res) => {
 
   fs.stat(target, (error, stat) => {
     if (error || !stat.isFile()) { res.writeHead(404); res.end('Not found'); return; }
+    const ext = path.extname(target).toLowerCase();
+    // Rendimiento: los assets estáticos (el modelo ONNX, imágenes, JS/CSS minificados)
+    // son inmutables entre despliegues locales, así que se cachean en el navegador;
+    // el HTML se revalida para no servir vistas desactualizadas.
+    const cacheControl = ext === '.html'
+      ? 'no-cache'
+      : (ext === '.onnx' ? 'public, max-age=604800' : 'public, max-age=3600');
     res.writeHead(200, {
-      'Content-Type': mimeTypes[path.extname(target).toLowerCase()] || 'application/octet-stream',
+      'Content-Type': mimeTypes[ext] || 'application/octet-stream',
+      'Content-Length': stat.size,
+      'Cache-Control': cacheControl,
+      'Last-Modified': stat.mtime.toUTCString(),
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',

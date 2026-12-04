@@ -589,7 +589,9 @@ async def analizar_endpoint(
     # Caso 2: Video vial
     es_video = filename.lower().endswith((".mp4", ".avi", ".mov", ".webm", ".mkv")) or (upload.content_type and "video" in upload.content_type)
     if es_video:
-        resultado_video = procesar_video_cuda(contents)
+        # Decodificación + inferencia son bloqueantes: se derivan a un hilo para
+        # no congelar el event loop durante análisis de videos largos.
+        resultado_video = await asyncio.to_thread(procesar_video_cuda, contents)
         conteo = resultado_video["conteo"]
         total = resultado_video["total"]
         img_anotada_b64 = resultado_video["annotated_base64"]
@@ -615,8 +617,8 @@ async def analizar_endpoint(
         logger.error(f"Error abriendo imagen: {e}")
         raise HTTPException(status_code=400, detail="Formato de archivo no válido.")
 
-    # Ejecución de la red neuronal
-    resultado_vision = procesar_imagen_cuda(pil_img)
+    # Ejecución de la red neuronal (bloqueante: se corre en un hilo de trabajo)
+    resultado_vision = await asyncio.to_thread(procesar_imagen_cuda, pil_img)
     conteo = resultado_vision["conteo"]
     total = resultado_vision["total"]
     img_anotada_b64 = resultado_vision["annotated_base64"]
@@ -651,15 +653,24 @@ async def live_frame_endpoint(request: Request):
     model = get_yolo_model()
     if model is not None:
         try:
-            # Inferencia a alta velocidad en GPU
-            detecciones = asignar_conductores(model.detectar(img, conf=0.30))
-            img = anotar_fotograma(img, detecciones, f"{PROVEEDOR}: {DEVICE_NAME[:18]}")
+            # Inferencia a alta velocidad en GPU. Se ejecuta en un hilo de trabajo
+            # (asyncio.to_thread) para no bloquear el event loop de FastAPI: así el
+            # servicio puede atender /api/health y otras peticiones mientras se
+            # procesa cada fotograma de la cámara en vivo.
+            detecciones, img = await asyncio.to_thread(_procesar_fotograma, model, img)
         except Exception as e:
             logger.error(f"Error procesando frame: {e}")
 
     out_buf = io.BytesIO()
     img.save(out_buf, format="JPEG", quality=70)
     return Response(content=out_buf.getvalue(), media_type="image/jpeg")
+
+
+def _procesar_fotograma(model, img: Image.Image):
+    """Pipeline CPU/GPU de un fotograma (bloqueante); corre fuera del event loop."""
+    detecciones = asignar_conductores(model.detectar(img, conf=0.30))
+    img = anotar_fotograma(img, detecciones, f"{PROVEEDOR}: {DEVICE_NAME[:18]}")
+    return detecciones, img
 
 @app.post("/api/live_reset")
 @app.post("/api/v1/live_reset")
